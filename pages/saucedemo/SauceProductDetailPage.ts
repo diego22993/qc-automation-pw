@@ -4,9 +4,9 @@ import { SauceHeader } from "./SauceHeader";
 export class SauceProductDetailPage {
   private readonly page: Page;
   private readonly productImage: Locator;
-  private readonly productName: Locator;
+  readonly productName: Locator;
   private readonly productDescription: Locator;
-  private readonly productPrice: Locator;
+  readonly productPrice: Locator;
   private readonly addToCartButton: Locator;
   private readonly removeFromCartButton: Locator;
   private readonly btnBackToProducts: Locator;
@@ -22,9 +22,9 @@ export class SauceProductDetailPage {
       name: "Remove",
       exact: true,
     });
-    this.productName = page.locator('[data-test="inventory-item-name"]');
+    this.productName = page.locator(".inventory_details_name");
     this.productDescription = page.locator('[data-test="inventory-item-desc"]');
-    this.productPrice = page.locator('[data-test="inventory-item-price"]');
+    this.productPrice = page.locator(".inventory_details_price");
     this.productImage = page.locator('[data-test$="-img"]');
     this.btnBackToProducts = page.locator('[data-test="back-to-products"]');
     this.header = new SauceHeader(page);
