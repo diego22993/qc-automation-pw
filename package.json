@@ -16,8 +16,9 @@
     "test:ui:saucedemo": "npx playwright test --ui --grep @saucedemo",
     "test:saucedemo": "npx playwright test --grep @saucedemo",
     "test:report": "npx playwright show-report",
-    "test:dp": "npx playwright test --ui --grep @saucedemo-data-provider",
-    "debug:dp": "npx playwright test --grep @saucedemo-data-provider --debug"
+    "test:checkout": "npx playwright test --grep \"@checkout\"",
+    "test:contact": "npx playwright test --grep \"@contact\"",
+    "test:wait": "npx playwright test --grep \"@waitlist\""
   },
   "repository": {
     "type": "git",
@@ -35,8 +36,7 @@
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.5",
     "allure-commandline": "^2.46.1",
-    "allure-playwright": "^3.14.0",
-    "csv-parse": "^7.0.3"
+    "allure-playwright": "^3.14.0"
   },
   "dependencies": {
     "typescript": "^7.0.2"
