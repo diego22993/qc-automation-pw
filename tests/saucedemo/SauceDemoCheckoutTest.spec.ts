@@ -42,6 +42,7 @@ test.describe(
 
           await inventoryPage.openCart();
           const cartPage = new SauceCartPage(page);
+          await cartPage.waitUntilLoaded();
 
           expect(await cartPage.getItemCount()).toBe(scenario.products.length);
           expect(await cartPage.getItemNames()).toEqual(scenario.products);
@@ -65,6 +66,7 @@ test.describe(
           await inventoryPage.openCart();
 
           const cartPage = new SauceCartPage(page);
+          await cartPage.waitUntilLoaded();
           await cartPage.removeProduct(scenario.products[0]);
 
           expect(await cartPage.getItemCount()).toBe(
@@ -127,6 +129,7 @@ test.describe(
           );
 
           const overviewPage = new SauceCheckoutOverviewPage(page);
+          await overviewPage.waitUntilLoaded();
           expect(await overviewPage.getItemCount()).toBe(
             scenario.products.length,
           );

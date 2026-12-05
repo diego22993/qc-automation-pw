@@ -12,8 +12,14 @@ export class SauceCartPage {
     this.page = page;
     this.btnCheckout = page.locator('[data-test="checkout"]');
     this.btnContinueShopping = page.locator('[data-test="continue-shopping"]');
-    this.cartItemNames = page.locator('[data-test="inventory-item-name"]');
+    this.cartItemNames = page.locator(
+      '[data-test="cart-list"] [data-test="inventory-item-name"]',
+    );
     this.header = new SauceHeader(page);
+  }
+
+  async waitUntilLoaded(): Promise<void> {
+    await this.cartItemNames.first().waitFor({ state: "visible" });
   }
 
   async getItemCount(): Promise<number> {
