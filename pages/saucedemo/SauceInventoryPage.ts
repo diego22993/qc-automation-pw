@@ -30,6 +30,10 @@ export class SauceInventoryPage {
     await this.sortSelect.selectOption(option);
   }
 
+  async sortByLowToHigh(): Promise<void> {
+    await this.sortBy("lohi");
+  };
+  
   async getProductNames(): Promise<string[]> {
     return this.productNames.allTextContents();
   }
