@@ -37,6 +37,9 @@ export class SauceInventoryPage {
   async getProductPrices(): Promise<string[]> {
     return this.productPrices.allTextContents();
   }
+  async sortByLowToHigh(): Promise<void> {
+    await this.sortBy("lohi");
+  }
 
   async addProductToCart(productName: string): Promise<void> {
     await this.inventoryItems
