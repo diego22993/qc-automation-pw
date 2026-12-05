@@ -26,6 +26,10 @@ export class SauceInventoryPage {
     await this.inventoryTitle.waitFor({ state: "visible" });
   }
 
+  async sortByLowToHigh(): Promise<void> {
+    await this.sortSelect.selectOption("lohi");
+  }
+
   async sortBy(option: ProductSortOption): Promise<void> {
     await this.sortSelect.selectOption(option);
   }
