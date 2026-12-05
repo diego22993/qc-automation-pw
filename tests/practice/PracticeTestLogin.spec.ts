@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { PracticeTestLoginPage } from "../../pages/practice/PracticeTestLoginPage";
 import { loadPracticeLoginScenarios } from "../../utils/practice/practiceLoginScenarioProvider";
+import { expect, test } from "../fixtures/practice.fixture";
 
 test.describe(
   "Practice Test Automation - Login",
@@ -8,14 +7,15 @@ test.describe(
   () => {
     for (const scenario of loadPracticeLoginScenarios()) {
       const isSuccessfulLogin = scenario.expectedOutcome === "success";
-
+      
       test(
         scenario.scenario,
         isSuccessfulLogin ? { tag: "@smoke" } : {},
-        async ({ page }) => {
-          const loginPage = new PracticeTestLoginPage(page);
-          await loginPage.goto();
-          await loginPage.login(scenario.username, scenario.password);
+        async ({ practiceLoginPage, page }) => {
+          await practiceLoginPage.login(
+            scenario.username,
+            scenario.password,
+          );
 
           if (isSuccessfulLogin) {
             await expect(page).toHaveURL(
@@ -31,7 +31,7 @@ test.describe(
           }
 
           await expect
-            .poll(() => loginPage.getErrorMessage())
+            .poll(() => practiceLoginPage.getErrorMessage())
             .toBe(scenario.expectedError);
         },
       );
