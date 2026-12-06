@@ -11,6 +11,8 @@ export class SauceInventoryPage {
   private readonly inventoryItems: Locator;
   private readonly sortSelect: Locator;
   private readonly header: SauceHeader;
+  private readonly productImages: Locator;
+  private readonly productDescriptions: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -20,6 +22,8 @@ export class SauceInventoryPage {
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.sortSelect = page.locator('[data-test="product-sort-container"]');
     this.header = new SauceHeader(page);
+    this.productImages = page.locator('[data-test="inventory-item"] img');
+    this.productDescriptions = page.locator('[data-test="inventory-item-desc"]');
   }
 
   async waitUntilLoaded(): Promise<void> {
@@ -38,11 +42,11 @@ export class SauceInventoryPage {
     await this.sortBy("hilo");
   }
 
-  async sortByNamesUpward(): Promise<void> {
+  async sortByNameAToZ(): Promise<void> {
     await this.sortBy("az");
   }
 
-  async sortByNamesFalling(): Promise<void> {
+  async sortByNameZToA(): Promise<void> {
     await this.sortBy("za");
   }
 
@@ -80,4 +84,21 @@ export class SauceInventoryPage {
   async openInventoryDirectly(): Promise<void> {
     await this.page.goto("/inventory.html");
   }
+
+  // Devuelve una lista con la dirección src de la imagen de cada producto
+  async getProductImages(): Promise<string[]> {
+    //this.productImages es un locator que apunta a todas las imágenes de los productos
+    //evaluateAll permite ejecutar una función en todos los elementos del locator y devolver un array con los resultados
+    //imgs.map devuelve un array nuevo con el src de cada imagen, usando getAttribute
+    //si getAttribute devuelve null, se reemplaza por un texto vacío para devolver siempre string[]
+    return this.productImages.evaluateAll((imgs) =>
+      imgs.map((img) => img.getAttribute("src") ?? ""),
+    );
+  }
+
+  async getProductDescriptions(): Promise<string[]> {
+    return this.productDescriptions.allTextContents();
+  }
+
 }
+

@@ -3,9 +3,9 @@ import { SauceHeader } from "./SauceHeader";
 
 export class SauceProductDetailPage {
   private readonly page: Page;
-  private readonly productImage: Locator;
+  readonly productImage: Locator;
   readonly productName: Locator;
-  private readonly productDescription: Locator;
+  readonly productDescription: Locator;
   readonly productPrice: Locator;
   private readonly addToCartButton: Locator;
   private readonly removeFromCartButton: Locator;
@@ -25,7 +25,7 @@ export class SauceProductDetailPage {
     this.productName = page.locator(".inventory_details_name");
     this.productDescription = page.locator('[data-test="inventory-item-desc"]');
     this.productPrice = page.locator(".inventory_details_price");
-    this.productImage = page.locator('[data-test$="-img"]');
+    this.productImage = page.locator('[data-test="inventory-item"] img');
     this.btnBackToProducts = page.locator('[data-test="back-to-products"]');
     this.header = new SauceHeader(page);
   }
@@ -73,6 +73,16 @@ export class SauceProductDetailPage {
 
   async isProductImageVisible(): Promise<boolean> {
     return this.productImage.isVisible();
+  }
+
+  //Comprueba si la imagen cargó correctamente.
+  //Devuelve true si la imagen está cargada, false si no lo está.
+  async isProductImageLoaded(): Promise<boolean> {
+    return this.productImage.evaluate(
+      //img.complete es true cuando el navegador terminó de procesar la imagen
+      //img.naturalWidth > 0: naturalWidth es el ancho real del archivo de imagen. Vale 0 si está rota.
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+    );
   }
 
   async goToShoppingCart(): Promise<void> {
