@@ -1,4 +1,4 @@
-import { Locator, Page } from 'playwright';
+import { Locator, Page } from '@playwright/test';
 
 // Esta una clase abstracta que sirve como base para todas las páginas de la aplicación.
 // Contiene métodos y propiedades comunes que pueden ser utilizados por las clases hijas.
@@ -29,7 +29,7 @@ export class BookingBasePage {
         const modalCloseButton = cookiesAcceptButton.or(signInCloseButton);
         try {
             // isVisible no espera, por eso usamos waitFor
-            await modalCloseButton.first().waitFor({ state: 'visible', timeout: 100000 });
+            await modalCloseButton.first().waitFor({ state: 'visible', timeout: 10000 });
             await modalCloseButton.first().click();
             console.log('Modal cerrado.');
         }

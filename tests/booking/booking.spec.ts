@@ -8,9 +8,8 @@ test.describe("Booking Search Tests", () => {
         const bookingSearchPage = new BookingSearchPage(page);
         await bookingSearchPage.goto();
         await bookingSearchPage.dismissModalIfPresent();
-        await bookingSearchPage.searchDestination("costa sacate");
-        await bookingSearchPage.searchDate("2026-11-15", "2026-11-16");
-        await bookingSearchPage.clickSearch();
+        await bookingSearchPage.searchDestination("costa sacate", "2026-12-15", "2026-12-16", 3);
         await expect(page).toHaveURL(/.*searchresults/);
+        await expect(page).toHaveURL(/group_adults=3/);
     })
 });
