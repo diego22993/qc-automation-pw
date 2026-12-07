@@ -59,6 +59,8 @@ export class SauceInventoryPage {
 
   async openProductDetail(productName: string): Promise<void> {
     await this.page.getByText(productName, { exact: true }).click();
+    await this.page.waitForURL(/\/inventory-item\.html\?id=\d+$/);
+    await this.page.locator('[data-test="back-to-products"]').waitFor({ state: "visible" });
   }
 
   async openInventoryDirectly(): Promise<void> {

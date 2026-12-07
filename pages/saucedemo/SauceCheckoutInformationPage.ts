@@ -2,6 +2,7 @@ import { Locator, Page } from "@playwright/test";
 import { SauceHeader } from "./SauceHeader";
 
 export class SauceCheckoutInformationPage {
+  private readonly page: Page;
   private readonly btnContinue: Locator;
   private readonly btnCancel: Locator;
   private readonly inputFirstName: Locator;
@@ -11,6 +12,7 @@ export class SauceCheckoutInformationPage {
   private readonly header: SauceHeader;
 
   constructor(page: Page) {
+    this.page = page;
     this.btnContinue = page.locator('[data-test="continue"]');
     this.btnCancel = page.locator('[data-test="cancel"]');
     this.inputFirstName = page.locator('[data-test="firstName"]');
@@ -69,5 +71,7 @@ export class SauceCheckoutInformationPage {
     await this.inputLastname.fill(lastName);
     await this.inputPostalCode.fill(postalCode);
     await this.btnContinue.click();
+    await this.page.waitForURL(/\/checkout-step-two\.html$/);
+    await this.page.locator('[data-test="finish"]').waitFor({ state: "visible" });
   }
 }

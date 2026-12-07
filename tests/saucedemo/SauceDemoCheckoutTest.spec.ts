@@ -3,18 +3,8 @@ import { SauceCartPage } from "../../pages/saucedemo/SauceCartPage";
 import { SauceCheckoutCompletePage } from "../../pages/saucedemo/SauceCheckoutComplete";
 import { SauceCheckoutInformationPage } from "../../pages/saucedemo/SauceCheckoutInformationPage";
 import { SauceCheckoutOverviewPage } from "../../pages/saucedemo/SauceCheckoutOverviewPage";
-import { SauceInventoryPage } from "../../pages/saucedemo/SauceInventoryPage";
 import { SauceProductDetailPage } from "../../pages/saucedemo/SauceProductDetailPage";
-import { loadSauceDemoLoginScenarios } from "../../utils/saucedemo/loginScenarioProvider";
 import { loadSauceDemoCheckoutScenarios } from "../../utils/saucedemo/checkoutScenarioProvider";
-
-const validLoginScenario = loadSauceDemoLoginScenarios().find(
-  (scenario) => scenario.expectedOutcome === "success",
-);
-
-if (!validLoginScenario) {
-  throw new Error("No se encontró un escenario de login exitoso.");
-}
 
 test.describe(
   "SauceDemo - Carrito y checkout",
@@ -24,14 +14,9 @@ test.describe(
       test(
         `agrega productos al carrito (${scenario.scenario})`,
         { tag: "@cart" },
-        async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
-          const inventoryPage = new SauceInventoryPage(page);
+        async ({ page, authenticatedInventoryPage: inventoryPage }) => {
+          // A fresh session must not inherit products from another test.
+          expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
           for (const product of scenario.products) {
             await inventoryPage.addProductToCart(product);
           }
@@ -51,14 +36,9 @@ test.describe(
       test(
         `elimina un producto del carrito (${scenario.scenario})`,
         { tag: "@cart" },
-        async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
-          const inventoryPage = new SauceInventoryPage(page);
+        async ({ page, authenticatedInventoryPage: inventoryPage }) => {
+          // A fresh session must not inherit products from another test.
+          expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
           for (const product of scenario.products) {
             await inventoryPage.addProductToCart(product);
           }
@@ -78,14 +58,9 @@ test.describe(
 
       test(
         `alterna agregar y quitar un producto (${scenario.scenario})`,
-        async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
-          const inventoryPage = new SauceInventoryPage(page);
+        async ({ page, authenticatedInventoryPage: inventoryPage }) => {
+          // A fresh session must not inherit products from another test.
+          expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
           await inventoryPage.openProductDetail(scenario.products[0]);
           const productDetailPage = new SauceProductDetailPage(page);
 
@@ -102,14 +77,9 @@ test.describe(
       test(
         `completa el checkout (${scenario.scenario})`,
         { tag: "@smoke" },
-        async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
-          const inventoryPage = new SauceInventoryPage(page);
+        async ({ page, authenticatedInventoryPage: inventoryPage }) => {
+          // A fresh session must not inherit products from another test.
+          expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
           for (const product of scenario.products) {
             await inventoryPage.addProductToCart(product);
           }

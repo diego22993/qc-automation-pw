@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrega — Arquitectura modular y fixture SauceDemo</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;color:#203047;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2{line-height:1.2;color:#123b55}h1{font-size:32px}h2{margin-top:32px;font-size:23px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border:1px solid #ccd5df}th{background:#edf3f8}pre,blockquote{background:#f2f5f8;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}code{font-size:14px}.status{border-left:5px solid #25794c;padding:12px 18px;background:#edf7f0}@media print{body{margin:0;max-width:none}tr{break-inside:avoid}}</style>
+<h1>Arquitectura modular y custom fixture de login en SauceDemo</h1>
+<p><strong>Alumno:</strong> Hernán Zamora · <strong>Proyecto:</strong> qc-automation-pw<br>
+<strong>Rama de entrega:</strong> hernan/clase-5-fixture<br><strong>Ejecución:</strong> 07/12/2026 19:56:05 (Argentina, UTC−3)</p>
+<p class="status"><strong>SauceDemo: 8/8 aprobadas.</strong><br>Suite completa: 14 aprobadas, 1 fallida, 0 omitidas y 0 inestables. Duración total: 13.95 segundos. El comando completo finalizó con código 1 por el fallo de Kit Waitlist.</p>
+<h2>Objetivo y contexto</h2>
+<p>Analizar el proyecto e implementar una arquitectura modular con una custom fixture para el login de SauceDemo. La base recomendada al analizar el repositorio fue <code>feature/clase-5-data</code>, commit <code>afe172f</code>. Por decisión del alumno se creó una rama desde su estado actual, <code>42288702-HernanZamora</code>, commit <code>0ecfdc4</code>, que ya contiene código de clases 6 y 7. No se modificó ni se mergeó la rama del docente. Esta entrega amplía la fixture y la arquitectura existentes; no parte de una copia limpia de clase 5.</p>
+<p><strong>Herramienta utilizada:</strong> Codex. Prompt de referencia de la consigna:</p>
+<blockquote>analizar el proyecto qc-automation-pw e implementar arquitectura modular, con custom fixture para el login de saucedemo</blockquote>
+<p>La implementación se realizó en esta conversación con Codex. No se utilizó el chat de GitHub Copilot, por lo que ese requisito específico de la consigna queda pendiente de acreditación en la herramienta solicitada.</p>
+<h2>Implementación</h2>
+<table><tr><th>Capa</th><th>Responsabilidad</th></tr>
+<tr><td>data/</td><td>Escenarios JSON y resultados esperados, separados del flujo de prueba.</td></tr>
+<tr><td>utils/saucedemo/</td><td>Carga y validación de escenarios, reutilizadas sin duplicar credenciales.</td></tr>
+<tr><td>pages/saucedemo/</td><td>Locators, acciones y sincronización de cada pantalla; SauceHeader centraliza carrito y logout.</td></tr>
+<tr><td>tests/fixtures/saucedemo.fixture.ts</td><td>Preparación de página de login y de sesión autenticada por prueba.</td></tr>
+<tr><td>tests/saucedemo/</td><td>Escenarios y aserciones de login, carrito, checkout y logout.</td></tr></table>
+<p>Se conservó <code>sauceLoginPage</code> para abrir el login sin autenticar; así los casos negativos pueden probar usuario bloqueado y contraseña incorrecta. Se agregó <code>authenticatedInventoryPage</code>, dependiente de la anterior, que selecciona un escenario exitoso del proveedor, realiza login, espera el inventario y entrega su Page Object mediante <code>use</code>. La autenticación aparece como un paso del reporte.</p>
+<p>Las cuatro pruebas de carrito y checkout consumen la nueva fixture y eliminan la selección de usuario y el bloque de login repetidos. Cada prueba usa su propio contexto de navegador, administrado por Playwright; no hay sesión global ni archivo de storage compartido. Se valida carrito vacío al inicio y se agrega un caso que comprueba logout y rechazo de acceso directo al inventario.</p>
+<p>La ejecución detectó consultas al DOM anterior al finalizar la navegación. Se agregaron esperas de URL y de elementos de destino en carrito, detalle y confirmación de datos de checkout. No se usaron pausas fijas. Como corrección auxiliar se repararon dos imports de Booking de <code>../bookingModal</code> a <code>./bookingModal</code>, necesarios para que TypeScript verifique todo el proyecto.</p>
+<h2>Entorno y comandos</h2>
+<p>Windows · PowerShell · Node.js v24.22.2 · Playwright 1.64.1 · Chromium en modo headless · 2 workers · sin reintentos locales. Sitio bajo prueba: <code>https://www.saucedemo.com/</code>.</p>
+<pre>npx.cmd tsc --noEmit
+npx.cmd playwright test --grep '@saucedemo' --list
+$env:PLAYWRIGHT_JSON_OUTPUT_NAME='reports/results.json'
+$env:PLAYWRIGHT_HTML_OPEN='never'
+npx.cmd playwright test --project=chromium --workers=2 --reporter=html,json,line
+git diff --check</pre>
+<p>TypeScript y la comprobación de espacios de Git aprobaron. La selección SauceDemo descubrió 8 casos. La ejecución final incluyó la suite completa de 15 casos. El primer intento estuvo bloqueado por la red restringida del entorno; la ejecución final se realizó con acceso habilitado.</p>
+<h2>Resultados de la ejecución final</h2>
+<table><tr><th>Caso</th><th>Resultado</th></tr><tr><td>envía la solicitud de inscripción (waitlist con zona horaria y Playwright)</td><td>Fallida</td></tr><tr><td>no envía la solicitud sin email</td><td>Aprobada</td></tr><tr><td>completa los campos requeridos sin enviar el formulario (formulario de contacto con datos sintéticos)</td><td>Aprobada</td></tr><tr><td>muestra las secciones de práctica y sus destinos</td><td>Aprobada</td></tr><tr><td>login valido</td><td>Aprobada</td></tr><tr><td>usuario invalido</td><td>Aprobada</td></tr><tr><td>contrasena invalida</td><td>Aprobada</td></tr><tr><td>agrega productos al carrito (checkout exitoso con dos productos)</td><td>Aprobada</td></tr><tr><td>elimina un producto del carrito (checkout exitoso con dos productos)</td><td>Aprobada</td></tr><tr><td>alterna agregar y quitar un producto (checkout exitoso con dos productos)</td><td>Aprobada</td></tr><tr><td>completa el checkout (checkout exitoso con dos productos)</td><td>Aprobada</td></tr><tr><td>Iniciar sesión con credenciales válidas (standard_user)</td><td>Aprobada</td></tr><tr><td>Validar error de login (usuario bloqueado)</td><td>Aprobada</td></tr><tr><td>Validar error de login (contrasena incorrecta)</td><td>Aprobada</td></tr><tr><td>cerrar sesión impide volver al inventario</td><td>Aprobada</td></tr></table>
+<h2>Incidencia fuera de SauceDemo</h2>
+<p><code>tests/practice/KitWaitlist.spec.ts:90</code>: la inscripción simulada recibió una confirmación cuyo texto difiere de la expectativa existente.</p>
+<p><strong>Esperado:</strong> You're on the waitlist. I'll email you when a cohort in your timezone opens.<br><strong>Recibido:</strong> You're on the waitlist. You'll hear first when the details are set.</p>
+<p>No se cambió este dato ajeno al alcance de login y fixture. Para resolverlo se debe confirmar el mensaje requerido por Kit antes de actualizar la expectativa. No se declara la suite completa como aprobada.</p>
+<h2>Evidencia y entrega</h2>
+<p>El paquete adjunto incluye este informe, el reporte HTML nativo de Playwright, el JSON de la ejecución final y los archivos de contexto de prueba. Abrir <code>playwright-report/index.html</code> para consultar cada resultado, los pasos y el detalle del fallo. También puede servirse con <code>npx.cmd playwright show-report playwright-report</code>.</p>
+<p>Los cambios de implementación y este informe se versionan en la rama de entrega. El commit puede consultarse con <code>git log -1 --oneline</code>. No se realizó push. El código y la validación de SauceDemo están completados; quedan explícitas las diferencias de herramienta y rama base respecto de la consigna, y el fallo de regresión externo.</p>
+</html>
