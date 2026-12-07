@@ -1,0 +1,466 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Hernán\\curso-tae-pw\\clase7\\qc-automation-pw\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/saucedemo/SauceDemoCheckoutTest.spec.ts",
+      "tests/saucedemo/SauceDemoClase6Test.spec.ts",
+      "tests/saucedemo/SauceDemoSession.spec.ts",
+      "--project=chromium",
+      "--workers=2",
+      "--reporter=html,json,line"
+    ],
+    "configFile": "C:\\Hernán\\curso-tae-pw\\clase7\\qc-automation-pw\\playwright.config.ts",
+    "rootDir": "C:/Hernán/curso-tae-pw/clase7/qc-automation-pw/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Hernán/curso-tae-pw/clase7/qc-automation-pw/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Hernán/curso-tae-pw/clase7/qc-automation-pw/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Hernán\\curso-tae-pw\\clase7\\qc-automation-pw\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "chromium",
+        "testDir": "C:\\Hernán\\curso-tae-pw\\clase7\\qc-automation-pw\\tests",
+        "snapshotDir": "C:\\Hernán\\curso-tae-pw\\clase7\\qc-automation-pw\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "https://www.saucedemo.com/",
+          "trace": "on-first-retry",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html"
+      ],
+      [
+        "json"
+      ],
+      [
+        "line"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "saucedemo\\SauceDemoCheckoutTest.spec.ts",
+      "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "SauceDemo - Carrito y checkout",
+          "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "agrega productos al carrito (checkout exitoso con dos productos)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "cart",
+                "checkout",
+                "cart"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 663,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:02.977Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bb4013e32087199117c5-b5601fc7ac16a8a61f31",
+              "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+              "line": 14,
+              "column": 11
+            },
+            {
+              "title": "elimina un producto del carrito (checkout exitoso con dos productos)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "cart",
+                "checkout",
+                "cart"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 670,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:02.977Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bb4013e32087199117c5-af1915fe4c992e197d1b",
+              "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+              "line": 36,
+              "column": 11
+            },
+            {
+              "title": "alterna agregar y quitar un producto (checkout exitoso con dos productos)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "cart",
+                "checkout"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 551,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:04.473Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bb4013e32087199117c5-d578e170cbe7e81e6f9b",
+              "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+              "line": 59,
+              "column": 11
+            },
+            {
+              "title": "completa el checkout (checkout exitoso con dos productos)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "cart",
+                "checkout",
+                "smoke"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 782,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:04.503Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bb4013e32087199117c5-ee12d78b1a857512e22d",
+              "file": "saucedemo/SauceDemoCheckoutTest.spec.ts",
+              "line": 77,
+              "column": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "saucedemo\\SauceDemoClase6Test.spec.ts",
+      "file": "saucedemo/SauceDemoClase6Test.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "SauceDemo - Fixture de login",
+          "file": "saucedemo/SauceDemoClase6Test.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Iniciar sesión con credenciales válidas (standard_user)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "auth",
+                "smoke"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 467,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:05.035Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ca328999ee22c016464-06b61d4d11b0ff7aaecd",
+              "file": "saucedemo/SauceDemoClase6Test.spec.ts",
+              "line": 14,
+              "column": 11
+            },
+            {
+              "title": "Validar error de login (usuario bloqueado)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "auth"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 559,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:05.296Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ca328999ee22c016464-f7e9facd4c3b10440a99",
+              "file": "saucedemo/SauceDemoClase6Test.spec.ts",
+              "line": 14,
+              "column": 11
+            },
+            {
+              "title": "Validar error de login (contrasena incorrecta)",
+              "ok": true,
+              "tags": [
+                "saucedemo",
+                "auth"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 456,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T23:02:05.510Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ca328999ee22c016464-50be5fcc8af99b6501c4",
+              "file": "saucedemo/SauceDemoClase6Test.spec.ts",
+              "line": 14,
+              "column": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "saucedemo\\SauceDemoSession.spec.ts",
+      "file": "saucedemo/SauceDemoSession.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "cerrar sesión impide volver al inventario",
+          "ok": true,
+          "tags": [
+            "saucedemo",
+            "auth"
+          ],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1618,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T23:02:05.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8ffcc490c78e264f527f-30ae8d81f2beaf6d4a73",
+          "file": "saucedemo/SauceDemoSession.spec.ts",
+          "line": 3,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T23:02:02.576Z",
+    "duration": 5053.037,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

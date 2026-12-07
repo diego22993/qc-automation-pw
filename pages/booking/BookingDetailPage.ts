@@ -1,49 +1,30 @@
-import { expect } from "@playwright/test";
-import { BookingBasePage } from "./BookingBasePage";
+import { expect, Locator } from '@playwright/test';
+import { BookingBasePage, BookingPageSource } from './BookingBasePage';
 
 export class BookingDetailPage extends BookingBasePage {
-  async expectHotelName(expectedName: string): Promise<void> {
-    await expect(this.page).toHaveURL(/\/hotel\//);
-
-    const hotelHeading = this.page.getByRole("heading", {
-      name: expectedName,
-      exact: true,
-    });
-
-    await expect(hotelHeading).toBeVisible();
+  constructor(page: BookingPageSource) {
+    super(page);
   }
 
-  async reserveRoom(): Promise<void> {
-    const roomSelector = this.page.locator('select[name^="nr_rooms"]').first();
+  private get hotelName(): Locator {
+    // Resolver al usarlo: la fixture se crea antes de abrir la nueva pestana.
+    return this.page.locator('h1.pp-header__title');
+  }
 
-    await expect(roomSelector).toBeVisible();
+  async getHotelName(): Promise<string> {
+    await expect(this.hotelName).toBeVisible({ timeout: 15000 });
+    return (await this.hotelName.innerText()).trim();
+  }
 
-    const availableRoomValue = await roomSelector
-      .locator("option")
-      .evaluateAll((options) => {
-        const availableOption = options.find((option) => {
-          const roomOption = option as HTMLOptionElement;
-          return !roomOption.disabled && Number(roomOption.value) > 0;
-        }) as HTMLOptionElement | undefined;
-
-        return availableOption?.value;
-      });
-
-    if (!availableRoomValue) {
-      throw new Error("No se encontró una habitación disponible.");
-    }
-
-    await roomSelector.selectOption(availableRoomValue);
-
-    const reserveButton = this.page.getByRole("button", {
-      name: /voy a reservar|i.?ll reserve/i,
+  async proceedToCheckout(): Promise<void> {
+    const roomQuantity = this.page.locator('select[name^="nr_rooms_"]').filter({ visible: true }).first();
+    await expect(roomQuantity).toBeVisible({ timeout: 15000 });
+    await roomQuantity.selectOption('1');
+    await expect(roomQuantity).toHaveValue('1');
+    // Este boton abre los datos del huesped; no confirma la reserva.
+    await this.page.locator('#hprt-form').getByRole('button', { name: /^(?:I['’]ll\s+)?reserve$/i }).click();
+    await this.page.waitForURL(url => url.hostname === 'secure.booking.com' && url.pathname === '/book.html', {
+      waitUntil: 'domcontentloaded', timeout: 30000,
     });
-
-    await expect(reserveButton).toBeVisible();
-    await reserveButton.click();
-
-    const firstNameInput = this.page.locator('input[name="firstname"]');
-
-    await expect(firstNameInput).toBeVisible();
   }
 }

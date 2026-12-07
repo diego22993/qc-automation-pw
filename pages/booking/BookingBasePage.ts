@@ -1,44 +1,24 @@
-import { expect, type Page } from "@playwright/test";
-import {
-  dismissBookingModalIfPresent,
-  registerBookingModal,
-} from "./bookingModal";
+import { Page } from '@playwright/test';
+
+export type BookingPageSource = Page | (() => Page);
 
 export abstract class BookingBasePage {
-  readonly page: Page;
+  private readonly pageSource: BookingPageSource;
 
-  constructor(page: Page) {
-    this.page = page;
+  constructor(page: BookingPageSource) {
+    this.pageSource = page;
   }
 
-  async navigate(url: string): Promise<void> {
-    await registerBookingModal(this.page);
-
-    const acceptCookiesButton = this.page.locator(
-      "#onetrust-accept-btn-handler",
-    );
-
-    await this.page.addLocatorHandler(acceptCookiesButton, async () => {
-      await acceptCookiesButton.click();
-    });
-
-    await this.page.goto(url, {
-      waitUntil: "domcontentloaded",
-    });
-
-    await this.dismissModalsIfPresent();
+  protected get page(): Page {
+    return typeof this.pageSource === 'function' ? this.pageSource() : this.pageSource;
   }
 
-  async dismissModalsIfPresent(): Promise<void> {
-    await dismissBookingModalIfPresent(this.page);
-
-    const acceptCookiesButton = this.page.locator(
-      "#onetrust-accept-btn-handler",
-    );
-
-    if (await acceptCookiesButton.isVisible()) {
-      await acceptCookiesButton.click();
-      await expect(acceptCookiesButton).toBeHidden();
-    }
+  async navigate(url = 'https://www.booking.com/'): Promise<void> {
+    // Registrar antes de navegar: los modales pueden aparecer mas tarde.
+    const cookies = this.page.locator('#onetrust-accept-btn-handler');
+    await this.page.addLocatorHandler(cookies, async () => { await cookies.click(); });
+    const signIn = this.page.getByRole('button', { name: /Dismiss sign.?in info/i });
+    await this.page.addLocatorHandler(signIn, async () => { await signIn.click(); });
+    await this.page.goto(url, { waitUntil: 'load' });
   }
 }
