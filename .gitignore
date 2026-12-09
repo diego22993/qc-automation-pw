@@ -110,3 +110,7 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Tarea Booking
+/playwright-report-booking-tarea/
+/test-results-booking-tarea/

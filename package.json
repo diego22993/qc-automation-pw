@@ -15,7 +15,9 @@
     "debug:saucedemo": "npx playwright test --debug --grep @saucedemo",
     "test:ui:saucedemo": "npx playwright test --ui --grep @saucedemo",
     "test:saucedemo": "npx playwright test --grep @saucedemo",
-    "test:report": "npx playwright show-report"
+    "test:report": "npx playwright show-report",
+    "booking-tarea": "npx playwright test -c playwright.booking-tarea.config.ts",
+    "booking-tarea:report": "npx playwright show-report playwright-report-booking-tarea"
   },
   "repository": {
     "type": "git",
