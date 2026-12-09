@@ -84,6 +84,7 @@ coverage/
 pester-results.xml
 TestResults/
 test-results/
+records/
 debug-output/
 reports/
 
