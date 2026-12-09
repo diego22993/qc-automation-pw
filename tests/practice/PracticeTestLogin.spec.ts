@@ -14,25 +14,31 @@ test.describe(
         isSuccessfulLogin ? { tag: "@smoke" } : {},
         async ({ page }) => {
           const loginPage = new PracticeTestLoginPage(page);
-          await loginPage.goto();
-          await loginPage.login(scenario.username, scenario.password);
+          await test.step("Abre el formulario e ingresa las credenciales", async () => {
+            await loginPage.goto();
+            await loginPage.login(scenario.username, scenario.password);
+          });
 
           if (isSuccessfulLogin) {
-            await expect(page).toHaveURL(
-              new RegExp(scenario.expectedUrlPart),
-            );
-            await expect(
-              page.getByText(scenario.expectedMessage, { exact: true }),
-            ).toBeVisible();
-            await expect(
-              page.getByRole("link", { name: "Log out", exact: true }),
-            ).toBeVisible();
+            await test.step("Verifica el acceso exitoso", async () => {
+              await expect(page).toHaveURL(
+                new RegExp(scenario.expectedUrlPart),
+              );
+              await expect(
+                page.getByText(scenario.expectedMessage, { exact: true }),
+              ).toBeVisible();
+              await expect(
+                page.getByRole("link", { name: "Log out", exact: true }),
+              ).toBeVisible();
+            });
             return;
           }
 
-          await expect
-            .poll(() => loginPage.getErrorMessage())
-            .toBe(scenario.expectedError);
+          await test.step("Verifica el mensaje de error esperado", async () => {
+            await expect
+              .poll(() => loginPage.getErrorMessage())
+              .toBe(scenario.expectedError);
+          });
         },
       );
     }

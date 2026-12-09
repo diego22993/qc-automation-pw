@@ -7,8 +7,12 @@ test.describe(
   () => {
     test("muestra las secciones de práctica y sus destinos", async ({ page }) => {
       const practiceHomePage = new PracticeHomePage(page);
-      await practiceHomePage.goto();
 
+    await test.step("Abre la página principal de práctica", async () => {
+      await practiceHomePage.goto();
+    });
+
+    await test.step("Verifica los destinos de práctica disponibles", async () => {
       await expect(practiceHomePage.heading).toBeVisible();
       await expect(practiceHomePage.testLoginLink).toBeVisible();
       await expect(practiceHomePage.testLoginLink).toHaveAttribute(
@@ -25,6 +29,7 @@ test.describe(
         "href",
         "https://practicetestautomation.com/practice-test-table/",
       );
+    });
     });
   },
 );

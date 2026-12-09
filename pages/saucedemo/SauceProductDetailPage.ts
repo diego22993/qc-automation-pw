@@ -3,6 +3,7 @@ import { SauceHeader } from "./SauceHeader";
 
 export class SauceProductDetailPage {
   private readonly page: Page;
+  private readonly productDetails: Locator;
   private readonly productImage: Locator;
   readonly productName: Locator;
   private readonly productDescription: Locator;
@@ -14,11 +15,12 @@ export class SauceProductDetailPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.addToCartButton = page.getByRole("button", {
+    this.productDetails = page.locator(".inventory_details");
+    this.addToCartButton = this.productDetails.getByRole("button", {
       name: "Add to cart",
       exact: true,
     });
-    this.removeFromCartButton = page.getByRole("button", {
+    this.removeFromCartButton = this.productDetails.getByRole("button", {
       name: "Remove",
       exact: true,
     });
@@ -28,6 +30,10 @@ export class SauceProductDetailPage {
     this.productImage = page.locator('[data-test$="-img"]');
     this.btnBackToProducts = page.locator('[data-test="back-to-products"]');
     this.header = new SauceHeader(page);
+  }
+
+  async waitUntilLoaded(): Promise<void> {
+    await this.productName.waitFor({ state: "visible" });
   }
 
   async addToCart(): Promise<void> {
