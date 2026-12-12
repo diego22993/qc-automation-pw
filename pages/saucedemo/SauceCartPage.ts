@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { SauceHeader } from "./SauceHeader";
+import { toProductSlug } from "../../utils/saucedemo/productSlug";
 
 export class SauceCartPage {
   private readonly page: Page;
@@ -38,17 +39,21 @@ export class SauceCartPage {
     return this.header.isCartBadgeVisible();
   }
 
+  getItemPrice(productName: string): Locator {
+    return this.page
+      .locator('[data-test="inventory-item"]')
+      .filter({ hasText: productName })
+      .locator('[data-test="inventory-item-price"]');
+  }
+
   async checkout(): Promise<void> {
     await this.btnCheckout.click();
   }
 
   async removeProduct(productName: string): Promise<void> {
-    const productId = productName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    await this.page.locator(`[data-test="remove-${productId}"]`).click();
+    await this.page
+      .locator(`[data-test="remove-${toProductSlug(productName)}"]`)
+      .click();
   }
 
   async continueShopping(): Promise<void> {
