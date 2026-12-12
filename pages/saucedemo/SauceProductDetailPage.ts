@@ -3,31 +3,29 @@ import { SauceHeader } from "./SauceHeader";
 
 export class SauceProductDetailPage {
   private readonly page: Page;
-  private readonly productImage: Locator;
+  readonly productImage: Locator;
   readonly productName: Locator;
-  private readonly productDescription: Locator;
+  readonly productDescription: Locator;
   readonly productPrice: Locator;
-  private readonly addToCartButton: Locator;
-  private readonly removeFromCartButton: Locator;
-  private readonly btnBackToProducts: Locator;
+  readonly addToCartButton: Locator;
+  readonly removeFromCartButton: Locator;
+  readonly btnBackToProducts: Locator;
   private readonly header: SauceHeader;
 
   constructor(page: Page) {
     this.page = page;
-    this.addToCartButton = page.getByRole("button", {
-      name: "Add to cart",
-      exact: true,
-    });
-    this.removeFromCartButton = page.getByRole("button", {
-      name: "Remove",
-      exact: true,
-    });
+    this.addToCartButton = page.locator('[data-test="add-to-cart"]');
+    this.removeFromCartButton = page.locator('[data-test="remove"]');
     this.productName = page.locator(".inventory_details_name");
     this.productDescription = page.locator('[data-test="inventory-item-desc"]');
     this.productPrice = page.locator(".inventory_details_price");
     this.productImage = page.locator('[data-test$="-img"]');
     this.btnBackToProducts = page.locator('[data-test="back-to-products"]');
     this.header = new SauceHeader(page);
+  }
+
+  get cartBadge(): Locator {
+    return this.header.cartBadge;
   }
 
   async addToCart(): Promise<void> {

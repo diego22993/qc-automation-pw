@@ -2,7 +2,7 @@ import { Locator, Page } from "@playwright/test";
 
 export class SauceHeader {
   private readonly cartLink: Locator;
-  private readonly cartBadge: Locator;
+  readonly cartBadge: Locator;
   private readonly menuButton: Locator;
   private readonly logoutLink: Locator;
 

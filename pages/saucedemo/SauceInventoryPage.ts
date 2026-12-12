@@ -1,7 +1,15 @@
 import { Locator, Page } from "@playwright/test";
 import { SauceHeader } from "./SauceHeader";
+import { toProductSlug } from "../../utils/saucedemo/productSlug";
 
 export type ProductSortOption = "az" | "za" | "lohi" | "hilo";
+
+export interface ProductCardData {
+  name: string;
+  description: string;
+  price: string;
+  imageSrc: string | null;
+}
 
 export class SauceInventoryPage {
   private readonly page: Page;
@@ -10,6 +18,7 @@ export class SauceInventoryPage {
   private readonly productPrices: Locator;
   private readonly inventoryItems: Locator;
   private readonly sortSelect: Locator;
+  readonly activeSortOption: Locator;
   private readonly header: SauceHeader;
 
   constructor(page: Page) {
@@ -19,6 +28,7 @@ export class SauceInventoryPage {
     this.productPrices = page.locator('[data-test="inventory-item-price"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.sortSelect = page.locator('[data-test="product-sort-container"]');
+    this.activeSortOption = page.locator('[data-test="active-option"]');
     this.header = new SauceHeader(page);
   }
 
@@ -43,6 +53,50 @@ export class SauceInventoryPage {
       .filter({ hasText: productName })
       .getByRole("button", { name: "Add to cart" })
       .click();
+  }
+
+  get cartBadge(): Locator {
+    return this.header.cartBadge;
+  }
+
+  productCard(productName: string): Locator {
+    return this.inventoryItems.filter({
+      has: this.page.getByText(productName, { exact: true }),
+    });
+  }
+
+  otherProductCards(productName: string): Locator {
+    return this.inventoryItems.filter({
+      hasNot: this.page.getByText(productName, { exact: true }),
+    });
+  }
+
+  addToCartButton(productName: string): Locator {
+    return this.page.locator(
+      `[data-test="add-to-cart-${toProductSlug(productName)}"]`,
+    );
+  }
+
+  removeButton(productName: string): Locator {
+    return this.page.locator(
+      `[data-test="remove-${toProductSlug(productName)}"]`,
+    );
+  }
+
+  async getProductCardData(productName: string): Promise<ProductCardData> {
+    const card = this.productCard(productName);
+    return {
+      name: await card.locator('[data-test="inventory-item-name"]').innerText(),
+      description: await card
+        .locator('[data-test="inventory-item-desc"]')
+        .innerText(),
+      price: await card.locator('[data-test="inventory-item-price"]').innerText(),
+      imageSrc: await card.locator("img").getAttribute("src"),
+    };
+  }
+
+  async openProductDetailById(productId: number): Promise<void> {
+    await this.page.locator(`[data-test="item-${productId}-title-link"]`).click();
   }
 
   async getCartBadgeText(): Promise<string> {
