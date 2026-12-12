@@ -15,16 +15,22 @@ test.describe(
         testTitle,
         isSuccessfulLogin ? { tag: "@smoke" } : {},
         async ({ sauceLoginPage }) => {
-          await sauceLoginPage.login(scenario.username, scenario.password);
-
           if (isSuccessfulLogin) {
-            await sauceLoginPage.waitForInventoryPage();
+            await test.step("Inicia sesión con credenciales válidas", async () => {
+              await sauceLoginPage.login(scenario.username, scenario.password);
+              await sauceLoginPage.waitForInventoryPage();
+            });
             return;
           }
 
-          await expect
-            .poll(() => sauceLoginPage.getErrorMessage())
-            .toContain(scenario.expectedError);
+          await test.step("Envía credenciales inválidas", async () => {
+            await sauceLoginPage.login(scenario.username, scenario.password);
+          });
+          await test.step("Verifica el mensaje de error esperado", async () => {
+            await expect
+              .poll(() => sauceLoginPage.getErrorMessage())
+              .toContain(scenario.expectedError);
+          });
         },
       );
     }

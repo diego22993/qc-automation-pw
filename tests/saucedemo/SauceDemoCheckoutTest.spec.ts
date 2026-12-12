@@ -25,27 +25,32 @@ test.describe(
         `agrega productos al carrito (${scenario.scenario})`,
         { tag: "@cart" },
         async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
           const inventoryPage = new SauceInventoryPage(page);
-          for (const product of scenario.products) {
-            await inventoryPage.addProductToCart(product);
-          }
 
-          expect(await inventoryPage.getCartBadgeText()).toBe(
-            String(scenario.products.length),
-          );
+          await test.step("Inicia sesión con credenciales válidas", async () => {
+            await sauceLoginPage.login(
+              validLoginScenario.username,
+              validLoginScenario.password,
+            );
+            await sauceLoginPage.waitForInventoryPage();
+          });
 
-          await inventoryPage.openCart();
-          const cartPage = new SauceCartPage(page);
-          await cartPage.waitUntilLoaded();
+          await test.step("Agrega los productos del escenario", async () => {
+            for (const product of scenario.products) {
+              await inventoryPage.addProductToCart(product);
+            }
+            expect(await inventoryPage.getCartBadgeText()).toBe(
+              String(scenario.products.length),
+            );
+          });
 
-          expect(await cartPage.getItemCount()).toBe(scenario.products.length);
-          expect(await cartPage.getItemNames()).toEqual(scenario.products);
+          await test.step("Verifica los productos en el carrito", async () => {
+            await inventoryPage.openCart();
+            const cartPage = new SauceCartPage(page);
+            await cartPage.waitUntilLoaded();
+            expect(await cartPage.getItemCount()).toBe(scenario.products.length);
+            expect(await cartPage.getItemNames()).toEqual(scenario.products);
+          });
         },
       );
 
@@ -53,51 +58,64 @@ test.describe(
         `elimina un producto del carrito (${scenario.scenario})`,
         { tag: "@cart" },
         async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
           const inventoryPage = new SauceInventoryPage(page);
-          for (const product of scenario.products) {
-            await inventoryPage.addProductToCart(product);
-          }
-          await inventoryPage.openCart();
-
           const cartPage = new SauceCartPage(page);
-          await cartPage.waitUntilLoaded();
-          await cartPage.removeProduct(scenario.products[0]);
 
-          expect(await cartPage.getItemCount()).toBe(
-            scenario.products.length - 1,
-          );
-          expect(await cartPage.getItemNames()).toEqual(
-            scenario.products.slice(1),
-          );
+          await test.step("Inicia sesión y prepara el carrito", async () => {
+            await sauceLoginPage.login(
+              validLoginScenario.username,
+              validLoginScenario.password,
+            );
+            await sauceLoginPage.waitForInventoryPage();
+            for (const product of scenario.products) {
+              await inventoryPage.addProductToCart(product);
+            }
+            await inventoryPage.openCart();
+            await cartPage.waitUntilLoaded();
+          });
+
+          await test.step("Elimina el primer producto del carrito", async () => {
+            await cartPage.removeProduct(scenario.products[0]);
+          });
+
+          await test.step("Verifica que solo queden los productos esperados", async () => {
+            expect(await cartPage.getItemCount()).toBe(
+              scenario.products.length - 1,
+            );
+            expect(await cartPage.getItemNames()).toEqual(
+              scenario.products.slice(1),
+            );
+          });
         },
       );
 
       test(
         `alterna agregar y quitar un producto (${scenario.scenario})`,
         async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
           const inventoryPage = new SauceInventoryPage(page);
-          await inventoryPage.openProductDetail(scenario.products[0]);
           const productDetailPage = new SauceProductDetailPage(page);
 
-          expect(await productDetailPage.isAddToCartButtonVisible()).toBe(true);
-          await productDetailPage.toggleAddToCart();
-          expect(await productDetailPage.isRemoveButtonVisible()).toBe(true);
+          await test.step("Inicia sesión y abre el detalle del producto", async () => {
+            await sauceLoginPage.login(
+              validLoginScenario.username,
+              validLoginScenario.password,
+            );
+            await sauceLoginPage.waitForInventoryPage();
+            await inventoryPage.openProductDetail(scenario.products[0]);
+            await productDetailPage.waitUntilLoaded();
+          });
 
-          await productDetailPage.toggleAddToCart();
-          expect(await productDetailPage.isAddToCartButtonVisible()).toBe(true);
-          expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
+          await test.step("Agrega el producto y verifica el botón de quitar", async () => {
+            expect(await productDetailPage.isAddToCartButtonVisible()).toBe(true);
+            await productDetailPage.toggleAddToCart();
+            expect(await productDetailPage.isRemoveButtonVisible()).toBe(true);
+          });
+
+          await test.step("Quita el producto y verifica que el carrito quede vacío", async () => {
+            await productDetailPage.toggleAddToCart();
+            expect(await productDetailPage.isAddToCartButtonVisible()).toBe(true);
+            expect(await inventoryPage.isCartBadgeVisible()).toBe(false);
+          });
         },
       );
 
@@ -105,46 +123,53 @@ test.describe(
         `completa el checkout (${scenario.scenario})`,
         { tag: "@smoke" },
         async ({ page, sauceLoginPage }) => {
-          await sauceLoginPage.login(
-            validLoginScenario.username,
-            validLoginScenario.password,
-          );
-          await sauceLoginPage.waitForInventoryPage();
-
           const inventoryPage = new SauceInventoryPage(page);
-          for (const product of scenario.products) {
-            await inventoryPage.addProductToCart(product);
-          }
-          await inventoryPage.openCart();
-
           const cartPage = new SauceCartPage(page);
-          expect(await cartPage.getItemNames()).toEqual(scenario.products);
-          await cartPage.checkout();
-
           const informationPage = new SauceCheckoutInformationPage(page);
-          await informationPage.fillDataAndContinue(
-            scenario.customer.firstName,
-            scenario.customer.lastName,
-            scenario.customer.postalCode,
-          );
-
           const overviewPage = new SauceCheckoutOverviewPage(page);
-          await overviewPage.waitUntilLoaded();
-          expect(await overviewPage.getItemCount()).toBe(
-            scenario.products.length,
-          );
-          expect(await overviewPage.getItemNames()).toEqual(scenario.products);
-          expect(await overviewPage.getSubtotal()).toBe(
-            scenario.expected.subtotal,
-          );
-          expect(await overviewPage.getTax()).toBe(scenario.expected.tax);
-          expect(await overviewPage.getTotal()).toBe(scenario.expected.total);
-
-          await overviewPage.finish();
           const completePage = new SauceCheckoutCompletePage(page);
-          await expect
-            .poll(() => completePage.getCompleteHeaderText())
-            .toBe(scenario.expected.confirmation);
+
+          await test.step("Inicia sesión y agrega los productos", async () => {
+            await sauceLoginPage.login(
+              validLoginScenario.username,
+              validLoginScenario.password,
+            );
+            await sauceLoginPage.waitForInventoryPage();
+            for (const product of scenario.products) {
+              await inventoryPage.addProductToCart(product);
+            }
+            await inventoryPage.openCart();
+            expect(await cartPage.getItemNames()).toEqual(scenario.products);
+          });
+
+          await test.step("Completa los datos de envío", async () => {
+            await cartPage.checkout();
+            await informationPage.fillDataAndContinue(
+              scenario.customer.firstName,
+              scenario.customer.lastName,
+              scenario.customer.postalCode,
+            );
+          });
+
+          await test.step("Verifica el resumen y los importes del pedido", async () => {
+            await overviewPage.waitUntilLoaded();
+            expect(await overviewPage.getItemCount()).toBe(
+              scenario.products.length,
+            );
+            expect(await overviewPage.getItemNames()).toEqual(scenario.products);
+            expect(await overviewPage.getSubtotal()).toBe(
+              scenario.expected.subtotal,
+            );
+            expect(await overviewPage.getTax()).toBe(scenario.expected.tax);
+            expect(await overviewPage.getTotal()).toBe(scenario.expected.total);
+          });
+
+          await test.step("Finaliza el pedido y verifica la confirmación", async () => {
+            await overviewPage.finish();
+            await expect
+              .poll(() => completePage.getCompleteHeaderText())
+              .toBe(scenario.expected.confirmation);
+          });
         },
       );
     }

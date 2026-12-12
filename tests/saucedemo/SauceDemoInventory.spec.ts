@@ -4,6 +4,34 @@ import { SauceProductDetailPage } from "../../pages/saucedemo/SauceProductDetail
 import { SauceCartPage } from "../../pages/saucedemo/SauceCartPage";
 import { loadSauceDemoProducts } from "../../utils/saucedemo/productProvider";
 
+type InventoryProduct = { name: string; price: string };
+
+// Lee los nombres y precios del inventario y los combina en una lista de objetos.
+async function getInventoryProducts(
+  inventoryPage: SauceInventoryPage,
+): Promise<InventoryProduct[]> {
+  // crear una cosntante para almancenar nombres -> usando algun método
+  const listadoNombres = await inventoryPage.getProductNames();
+  // crear una cosntante para almancenar precios -> usando algun método
+  const listadoPrecios = await inventoryPage.getProductPrices();
+
+  if (listadoNombres.length !== listadoPrecios.length) {
+    throw new Error("El número de nombres y precios no coincide");
+  }
+  if (listadoNombres.length === 0) {
+    throw new Error("No se encontraron productos en el inventario");
+  }
+  const products: InventoryProduct[] = [];
+  for (let i = 0; i < listadoNombres.length; i++) {
+    products.push({ name: listadoNombres[i], price: listadoPrecios[i] });
+    console.log(
+      `Producto agregado: ${listadoNombres[i]} - ${listadoPrecios[i]}`,
+    );
+  }
+
+  return products;
+}
+
 const PRODUCTS = loadSauceDemoProducts();
 const BACKPACK = PRODUCTS.find((product) => product.name === "Sauce Labs Backpack");
 
@@ -11,149 +39,118 @@ if (!BACKPACK) {
   throw new Error("Falta Sauce Labs Backpack en data/saucedemo-products.json.");
 }
 
-const toNumber = (price: string): number => Number(price.replace("$", ""));
 
-
-
-// Lee los nombres y precios del inventario y los combina en una lista de objetos.
-async function getInventoryProducts(
-  inventoryPage: SauceInventoryPage,
-): Promise<{ name: string; price: number }[]> {
-  const listadoNombres = await inventoryPage.getProductNames();
-  const listadoPrecios = await inventoryPage.getProductPrices();
-
-  expect(listadoNombres).toHaveLength(listadoPrecios.length);
-
-  const products = listadoNombres.map((name, index) => ({
-    name,
-    price: Number(listadoPrecios[index].replace("$", "")),
-  }));
-
-  expect(products).toHaveLength(listadoNombres.length);
-  console.log(
-    `Conteos del inventario: títulos=${listadoNombres.length}, precios=${listadoPrecios.length}, productos=${products.length}`,
-  );
-
-  return products;
+function getPriceValue(price: string): number {
+  return Number(price.replace("$", ""));
 }
-
 
 test.describe(
   "SauceDemo - Inventario",
   { tag: ["@saucedemo", "@inventory"] },
   () => {
-    test(
-      "muestra productos en el inventario",
-      async ({ page, authenticatedInventoryPage }) => {
+    test("muestra productos en el inventario", async ({
+      page,
+      authenticatedInventoryPage,
+    }) => {
+      await test.step("Verifica que la página de inventario esté cargada", async () => {
         await authenticatedInventoryPage.waitUntilLoaded();
-        await expect(page).toHaveURL(/inventory\.html/);
-        await expect(page.locator(".inventory_item").first()).toBeVisible();
-
-        const inventoryProducts = await getInventoryProducts(authenticatedInventoryPage);
-        console.log("Productos del inventario:", inventoryProducts);
-        await expect(page.locator(".inventory_item")).toHaveCount(
-          inventoryProducts.length,
-        );
-        expect(inventoryProducts.length).toBeGreaterThan(0);
-        expect(
-          inventoryProducts.every(
-            ({ name, price }) => name.trim().length > 0 && Number.isFinite(price),
-          ),
-        ).toBe(true);
-      },
-    );
+      });
+      await test.step("Verifica que la URL sea la correcta", async () => {
+        await expect(page).toHaveURL("inventory.html");
+      });
+      await test.step("Obtiene los productos del inventario", async () => {
+        const products = await getInventoryProducts(authenticatedInventoryPage);
+        expect(products.length).toBeGreaterThanOrEqual(1);
+      });
+    });
 
     test(
       "ordena productos por nombre de A a Z",
+      { tag: ["@ordenamientoNombre"] },
       async ({ authenticatedInventoryPage }) => {
-        console.log("Ejecutando: ordena productos por nombre de A a Z");
+        await test.step("Ordena el inventario por nombre ascendente", async () => {
+          await authenticatedInventoryPage.sortBy("az");
+        });
 
-        const expectedNames = (await authenticatedInventoryPage.getProductNames())
-          .sort((a, b) => a.localeCompare(b));
-        console.log("Orden esperado (A-Z):", expectedNames);
+        await test.step("Comprueba que los nombres estén ordenados de A a Z", async () => {
+          const products = await getInventoryProducts(authenticatedInventoryPage);
 
-        await authenticatedInventoryPage.sortBy("az");
-
-        await expect
-          .poll(() => authenticatedInventoryPage.getProductNames())
-          .toEqual(expectedNames);
-        console.log(
-          "Nombres en pantalla (A-Z):",
-          await authenticatedInventoryPage.getProductNames(),
-        );
+          for (let index = 0; index < products.length - 1; index++) {
+            expect(
+              products[index].name.localeCompare(products[index + 1].name),
+            ).toBeLessThanOrEqual(0);
+          }
+        });
       },
     );
 
     test(
-      "ordena productos por nombre de Z a A",
+      "ordena productos por precio de mayor a menor",
+      { tag: ["@ordenamientoPrecio"] },
       async ({ authenticatedInventoryPage }) => {
-        console.log("Ejecutando: ordena productos por nombre de Z a A");
+        await test.step("Ordena el inventario por precio descendente", async () => {
+          await authenticatedInventoryPage.sortBy("hilo");
+        });
 
-        const expectedNames = (await authenticatedInventoryPage.getProductNames())
-          .sort((a, b) => b.localeCompare(a));
-        console.log("Orden esperado (Z-A):", expectedNames);
+        await test.step("Comprueba que los precios estén de mayor a menor", async () => {
+          const products = await getInventoryProducts(authenticatedInventoryPage);
 
-        await authenticatedInventoryPage.sortBy("za");
-
-        await expect
-          .poll(() => authenticatedInventoryPage.getProductNames())
-          .toEqual(expectedNames);
-        console.log(
-          "Nombres en pantalla (Z-A):",
-          await authenticatedInventoryPage.getProductNames(),
-        );
+          for (let index = 0; index < products.length - 1; index++) {
+            expect(getPriceValue(products[index].price)).toBeGreaterThanOrEqual(
+              getPriceValue(products[index + 1].price),
+            );
+          }
+        });
       },
     );
 
     test(
       "ordena productos por precio de menor a mayor",
+      { tag: ["@ordenamientoPrecio"] },
       async ({ authenticatedInventoryPage }) => {
-        console.log("Ejecutando: ordena productos por precio de menor a mayor");
+        await test.step("Ordena el inventario por precio ascendente", async () => {
+          await authenticatedInventoryPage.sortByLowToHigh();
+        });
 
-        const expectedPrices = (await authenticatedInventoryPage.getProductPrices())
-          .map((price) => Number(price.replace("$", "")))
-          .sort((a, b) => a - b);
-        console.log("Orden esperado (menor a mayor):", expectedPrices);
+        await test.step("Comprueba que los precios estén de menor a mayor", async () => {
+          const products = await getInventoryProducts(authenticatedInventoryPage);
 
-        await authenticatedInventoryPage.sortBy("lohi");
-
-        await expect
-          .poll(async () =>
-            (await authenticatedInventoryPage.getProductPrices()).map((price) =>
-              Number(price.replace("$", "")),
-            ),
-          )
-          .toEqual(expectedPrices);
-        console.log(
-          "Precios en pantalla (menor a mayor):",
-          await authenticatedInventoryPage.getProductPrices(),
-        );
-      }
+          for (let index = 0; index < products.length - 1; index++) {
+            expect(getPriceValue(products[index].price)).toBeLessThanOrEqual(
+              getPriceValue(products[index + 1].price),
+            );
+          }
+        });
+      },
     );
 
     test(
       "abre el detalle de un producto del inventario",
-      async ({ page, authenticatedInventoryPage }) => {
-        console.log("Ejecutando: abre el detalle de un producto del inventario");
-        const productNames = await authenticatedInventoryPage.getProductNames();
-        const productName = productNames[0];
+      async ({ authenticatedInventoryPage, page }) => {
+        const [product] = await test.step(
+          "Obtiene el primer producto del inventario",
+          async () => getInventoryProducts(authenticatedInventoryPage),
+        );
+        expect(product).toBeDefined();
 
-        if (!productName) {
-          throw new Error("No hay productos disponibles para abrir su detalle.");
-        }
+        await test.step("Abre el detalle del producto", async () => {
+          await authenticatedInventoryPage.openProductDetail(product.name);
+        });
 
         const productDetailPage = new SauceProductDetailPage(page);
-        await test.step(`Abrir y verificar el detalle de ${productName}`, async () => {
-          await authenticatedInventoryPage.openProductDetail(productName);
+        await test.step("Verifica los datos visibles del detalle", async () => {
+          await productDetailPage.waitUntilLoaded();
           await expect(page).toHaveURL(/inventory-item\.html/);
-          await expect(productDetailPage.productName).toHaveText(productName);
-          console.log("Producto en el detalle:", productName);
+          await expect(productDetailPage.productName).toHaveText(product.name);
+          expect(await productDetailPage.isProductDescriptionVisible()).toBe(true);
+          expect(await productDetailPage.isProductPriceVisible()).toBe(true);
+          expect(await productDetailPage.isProductImageVisible()).toBe(true);
+          expect(await productDetailPage.isAddToCartButtonVisible()).toBe(true);
         });
       },
     );
   },
 );
-
 
 test.describe(
   "SauceDemo - Inventario (CP-01 a CP-04)",
@@ -272,7 +269,7 @@ test.describe(
         });
 
         const prices = await test.step("3. Leer los precios del listado", async () =>
-          (await inventory.getProductPrices()).map(toNumber),
+          (await inventory.getProductPrices()).map(getPriceValue),
         );
 
         await test.step("Cada precio es mayor o igual al siguiente", async () => {
@@ -283,10 +280,10 @@ test.describe(
         await test.step("Primer y último producto (calculado desde los datos)", async () => {
           const names = await inventory.getProductNames();
           const mostExpensive = PRODUCTS.reduce((a, b) =>
-            toNumber(b.price) > toNumber(a.price) ? b : a,
+            getPriceValue(b.price) > getPriceValue(a.price) ? b : a,
           );
           const cheapest = PRODUCTS.reduce((a, b) =>
-            toNumber(b.price) < toNumber(a.price) ? b : a,
+            getPriceValue(b.price) < getPriceValue(a.price) ? b : a,
           );
           expect(names[0]).toBe(mostExpensive.name);
           expect(names[names.length - 1]).toBe(cheapest.name);

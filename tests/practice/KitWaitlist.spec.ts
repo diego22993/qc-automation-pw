@@ -75,26 +75,34 @@ test.describe(
         { tag: "@smoke" },
         async ({ page }) => {
           let submittedBody = "";
-          await mockKitRequests(page, (request) => {
-            submittedBody = request.postData() ?? "";
+          await test.step("Prepara la simulación del servicio de inscripción", async () => {
+            await mockKitRequests(page, (request) => {
+              submittedBody = request.postData() ?? "";
+            });
           });
 
           const waitlistPage = new KitWaitlistPage(page);
-          await waitlistPage.goto();
-
           const email = generateWaitlistEmail(scenario);
-          await waitlistPage.fillEmail(email);
-          await fillPreferences(waitlistPage, scenario);
-          await waitlistPage.submit();
 
-          await expect(waitlistPage.successMessage).toHaveText(
-            scenario.expectedSuccessMessage,
-          );
-          expect(submittedBody).toContain(email);
+          await test.step("Completa el email y las preferencias", async () => {
+            await waitlistPage.goto();
+            await waitlistPage.fillEmail(email);
+            await fillPreferences(waitlistPage, scenario);
+          });
 
-          for (const { tagValue } of Object.values(scenario.preferences)) {
-            expect(submittedBody).toContain(tagValue);
-          }
+          await test.step("Envía la inscripción y verifica la confirmación", async () => {
+            await waitlistPage.submit();
+            await expect(waitlistPage.successMessage).toHaveText(
+              scenario.expectedSuccessMessage,
+            );
+          });
+
+          await test.step("Verifica los datos enviados al servicio simulado", async () => {
+            expect(submittedBody).toContain(email);
+            for (const { tagValue } of Object.values(scenario.preferences)) {
+              expect(submittedBody).toContain(tagValue);
+            }
+          });
         },
       );
     }
@@ -104,8 +112,10 @@ test.describe(
       { tag: "@validation" },
       async ({ page }) => {
         let submissionCount = 0;
-        await mockKitRequests(page, () => {
-          submissionCount += 1;
+        await test.step("Prepara la simulación del servicio", async () => {
+          await mockKitRequests(page, () => {
+            submissionCount += 1;
+          });
         });
 
         const scenario = loadWaitlistScenarios()[0];
@@ -114,21 +124,25 @@ test.describe(
         }
 
         const waitlistPage = new KitWaitlistPage(page);
-        await waitlistPage.goto();
-        await fillPreferences(waitlistPage, scenario);
-        await waitlistPage.submit();
+        await test.step("Completa las preferencias y envía sin email", async () => {
+          await waitlistPage.goto();
+          await fillPreferences(waitlistPage, scenario);
+          await waitlistPage.submit();
+        });
 
-        const emailIsMissing = await page
-          .getByRole("textbox", { name: "Email Address" })
-          .evaluate((element) => {
-            if (!(element instanceof HTMLInputElement)) {
-              throw new Error("Email Address no es un input HTML.");
-            }
+        await test.step("Verifica la validación obligatoria y que no hubo envío", async () => {
+          const emailIsMissing = await page
+            .getByRole("textbox", { name: "Email Address" })
+            .evaluate((element) => {
+              if (!(element instanceof HTMLInputElement)) {
+                throw new Error("Email Address no es un input HTML.");
+              }
 
-            return element.validity.valueMissing;
+              return element.validity.valueMissing;
+            });
+          expect(emailIsMissing).toBe(true);
+          expect(submissionCount).toBe(0);
           });
-        expect(emailIsMissing).toBe(true);
-        expect(submissionCount).toBe(0);
       },
     );
   },
