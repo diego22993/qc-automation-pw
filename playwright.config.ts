@@ -30,6 +30,10 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+
+    /* Evidencias: captura de página completa al final de cada test (pasado o fallido),
+       adjunta en el reporte HTML. Incluye las pestañas nuevas del contexto. */
+    screenshot: { mode: 'on', fullPage: true },
   },
 
   /* Configure projects for major browsers */
