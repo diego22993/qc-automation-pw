@@ -13,5 +13,39 @@
       "total": "Total: $43.18",
       "confirmation": "Thank you for your order!"
     }
+  },
+  {
+    "scenario": "checkout exitoso con remera y body",
+    "products": ["Sauce Labs Bolt T-Shirt", "Sauce Labs Onesie"],
+    "customer": {
+      "firstName": "Maria",
+      "lastName": "Gonzalez",
+      "postalCode": "1425"
+    },
+    "expected": {
+      "subtotal": "Item total: $23.98",
+      "tax": "Tax: $1.92",
+      "total": "Total: $25.90",
+      "confirmation": "Thank you for your order!"
+    }
+  },
+  {
+    "scenario": "checkout exitoso con tres productos",
+    "products": [
+      "Sauce Labs Fleece Jacket",
+      "Test.allTheThings() T-Shirt (Red)",
+      "Sauce Labs Bike Light"
+    ],
+    "customer": {
+      "firstName": "Juan",
+      "lastName": "Perez",
+      "postalCode": "5000"
+    },
+    "expected": {
+      "subtotal": "Item total: $75.97",
+      "tax": "Tax: $6.08",
+      "total": "Total: $82.05",
+      "confirmation": "Thank you for your order!"
+    }
   }
 ]
