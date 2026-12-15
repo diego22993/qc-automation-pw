@@ -138,7 +138,16 @@ test.describe(
             for (const product of scenario.products) {
               await inventoryPage.addProductToCart(product);
             }
+            expect(await inventoryPage.getCartBadgeText()).toBe(
+              String(scenario.products.length),
+            );
+          });
+
+          await test.step("Verifica que el carrito contenga los productos elegidos", async () => {
             await inventoryPage.openCart();
+            await expect(page).toHaveURL(/cart\.html/);
+            await cartPage.waitUntilLoaded();
+            expect(await cartPage.getItemCount()).toBe(scenario.products.length);
             expect(await cartPage.getItemNames()).toEqual(scenario.products);
           });
 
@@ -152,6 +161,7 @@ test.describe(
           });
 
           await test.step("Verifica el resumen y los importes del pedido", async () => {
+            await expect(page).toHaveURL(/checkout-step-two\.html/);
             await overviewPage.waitUntilLoaded();
             expect(await overviewPage.getItemCount()).toBe(
               scenario.products.length,
@@ -166,6 +176,7 @@ test.describe(
 
           await test.step("Finaliza el pedido y verifica la confirmación", async () => {
             await overviewPage.finish();
+            await expect(page).toHaveURL(/checkout-complete\.html/);
             await expect
               .poll(() => completePage.getCompleteHeaderText())
               .toBe(scenario.expected.confirmation);
