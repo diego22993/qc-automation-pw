@@ -8,6 +8,8 @@ export class SauceCheckoutOverviewPage {
   private readonly subtotalLabel: Locator;
   private readonly taxLabel: Locator;
   private readonly totalLabel: Locator;
+  private readonly cartItemQuantities: Locator;
+  private readonly itemPrices: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +21,12 @@ export class SauceCheckoutOverviewPage {
     this.subtotalLabel = page.locator(".summary_subtotal_label");
     this.taxLabel = page.locator(".summary_tax_label");
     this.totalLabel = page.locator(".summary_total_label");
+    this.cartItemQuantities = page.locator(
+      '[data-test="checkout-summary-container"] [data-test="item-quantity"]',
+    );
+    this.itemPrices = page.locator(
+      '[data-test="checkout-summary-container"] [data-test="inventory-item-price"]',
+    );
   }
 
   async waitUntilLoaded(): Promise<void> {
@@ -31,6 +39,14 @@ export class SauceCheckoutOverviewPage {
 
   async getItemNames(): Promise<string[]> {
     return this.cartItemNames.allTextContents();
+  }
+
+  async getItemQuantities(): Promise<string[]> {
+    return this.cartItemQuantities.allTextContents();
+  }
+
+  async getItemPrices(): Promise<string[]> {
+    return this.itemPrices.allTextContents();
   }
 
   async getSubtotal(): Promise<string> {

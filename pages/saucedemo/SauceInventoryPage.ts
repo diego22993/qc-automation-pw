@@ -16,6 +16,7 @@ export class SauceInventoryPage {
   private readonly inventoryTitle: Locator;
   private readonly productNames: Locator;
   private readonly productPrices: Locator;
+  private readonly productDescriptions: Locator;
   private readonly inventoryItems: Locator;
   private readonly sortSelect: Locator;
   readonly activeSortOption: Locator;
@@ -26,6 +27,7 @@ export class SauceInventoryPage {
     this.inventoryTitle = page.locator('[data-test="title"]');
     this.productNames = page.locator('[data-test="inventory-item-name"]');
     this.productPrices = page.locator('[data-test="inventory-item-price"]');
+    this.productDescriptions = page.locator('[data-test="inventory-item-desc"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.sortSelect = page.locator('[data-test="product-sort-container"]');
     this.activeSortOption = page.locator('[data-test="active-option"]');
@@ -46,6 +48,14 @@ export class SauceInventoryPage {
   
   async getProductNames(): Promise<string[]> {
     return this.productNames.allTextContents();
+  }
+
+  async getProductDescriptions(): Promise<string[]> {
+    return this.productDescriptions.allTextContents();
+  }
+
+  async getActiveSortText(): Promise<string> {
+    return this.activeSortOption.innerText();
   }
 
   async getProductPrices(): Promise<string[]> {
