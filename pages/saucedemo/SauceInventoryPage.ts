@@ -5,12 +5,18 @@ export class SauceInventoryPage {
   private readonly inventoryTitle: Locator;
   private readonly productNames: Locator;
   private readonly productPrices: Locator;
+  private readonly sortControl: Locator;
+  private readonly inventoryItems: Locator;
+  private readonly cartBadge: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.inventoryTitle = page.getByText("Products", { exact: true });
     this.productNames = page.locator(".inventory_item_name");
     this.productPrices = page.locator(".inventory_item_price");
+    this.sortControl = page.locator('[data-test="product-sort-container"]');
+    this.inventoryItems = page.locator('[data-test="inventory-item"]');
+    this.cartBadge = page.locator('[data-test="shopping-cart-badge"]');
   }
   /*
   async goto() {
@@ -70,5 +76,26 @@ export class SauceInventoryPage {
 
   async openInventoryDirectly() {
     await this.page.goto("https://www.saucedemo.com/inventory.html");
+  }
+
+  // ===== Clase 5 - Ejercicios 22 a 25 =====
+
+  // Ej 22 y 23: elige una opción del combo de orden y valida su value ("lohi", "za").
+  async sortBy(optionLabel: string, expectedValue: string) {
+    await this.sortControl.selectOption({ label: optionLabel });
+    await expect(this.sortControl).toHaveValue(expectedValue);
+  }
+
+  // Ej 24: filtra las tarjetas por nombre y valida que haya una sola y visible.
+  async expectOnlyProduct(productName: string) {
+    const matchingProduct = this.inventoryItems
+      .filter({ hasText: productName });
+    await expect(matchingProduct).toHaveCount(1);
+    await expect(matchingProduct).toBeVisible();
+  }
+
+  // Ej 25: valida el número que muestra el badge del carrito.
+  async expectCartCount(count: number) {
+    await expect(this.cartBadge).toHaveText(String(count));
   }
 }
