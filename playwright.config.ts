@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SAUCE_BASE_URL } from './config/saucedemo.config';
 
 /**
  * Read environment variables from file.
@@ -26,7 +27,10 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: SAUCE_BASE_URL,
+
+    /* SauceDemo identifica sus elementos con data-test (no data-testid). */
+    testIdAttribute: 'data-test',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',

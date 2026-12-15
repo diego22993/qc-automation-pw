@@ -1,7 +1,7 @@
 import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
-export class SauceProductDetailPage {
-  private readonly page: Page;
+export class SauceProductDetailPage extends BasePage {
   private readonly shoppingCartLink: Locator;
   private readonly productImage: Locator;
   private readonly productName: Locator;
@@ -11,7 +11,7 @@ export class SauceProductDetailPage {
   private readonly btnBackToProducts: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.btnAddToCart = page.locator('[data-test="add-to-cart"]');
     this.productName = page.locator('[data-test="inventory-item-name"]');
     this.productDescription = page.locator('[data-test="inventory-item-desc"]');
@@ -68,7 +68,11 @@ export class SauceProductDetailPage {
   async goBackToProducts() {
     await this.btnBackToProducts.click();
   }
+  /** Espera a que cargue el detalle del producto (evita leer la URL antes de navegar). */
   async validateUrl() {
-    return this.page.url().includes("inventory-item.html");
+    await this.page.waitForURL(/inventory-item\.html/);
+    // SPA: la URL cambia antes de renderizar; "Back to products" solo existe en el detalle.
+    await this.btnBackToProducts.waitFor({ state: "visible" });
+    return true;
   }
 }

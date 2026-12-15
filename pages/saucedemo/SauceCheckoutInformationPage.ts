@@ -1,7 +1,7 @@
 import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
-export class SauceCheckoutInformationPage {
-  private readonly page: Page;
+export class SauceCheckoutInformationPage extends BasePage {
   private readonly btnContinue: Locator;
   private readonly btnCancel: Locator;
   private readonly inputFirstName: Locator;
@@ -11,7 +11,7 @@ export class SauceCheckoutInformationPage {
   private readonly errorMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.btnContinue = page.locator('[data-test="continue"]');
     this.btnCancel = page.locator('[data-test="cancel"]');
     this.inputFirstName = page.locator('[data-test="firstName"]');
@@ -38,7 +38,7 @@ export class SauceCheckoutInformationPage {
   }
 
   async logout() {
-    await this.page.locator("#logout_sidebar_link").click();
+    await this.header.logout();
   }
 
   async isContinueButtonVisible() {

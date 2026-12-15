@@ -1,13 +1,14 @@
 import { expect, Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
+import { SAUCE_ROUTES } from "../../config/saucedemo.config";
 
-export class SauceInventoryPage {
-  private readonly page: Page;
+export class SauceInventoryPage extends BasePage {
   private readonly inventoryTitle: Locator;
   private readonly productNames: Locator;
   private readonly productPrices: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.inventoryTitle = page.getByText("Products", { exact: true });
     this.productNames = page.locator(".inventory_item_name");
     this.productPrices = page.locator(".inventory_item_price");
@@ -69,6 +70,6 @@ export class SauceInventoryPage {
   }
 
   async openInventoryDirectly() {
-    await this.page.goto("https://www.saucedemo.com/inventory.html");
+    await this.navigate(SAUCE_ROUTES.inventory);
   }
 }

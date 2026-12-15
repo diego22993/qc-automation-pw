@@ -17,7 +17,9 @@
     "test:saucedemo": "npx playwright test --grep @saucedemo",
     "test:report": "npx playwright show-report",
     "test:dp": "npx playwright test --ui --grep @saucedemo-data-provider",
-    "debug:dp": "npx playwright test --grep @saucedemo-data-provider --debug"
+    "debug:dp": "npx playwright test --grep @saucedemo-data-provider --debug",
+    "test:clase6": "npx playwright test --grep @saucedemo-clase6",
+    "test:ui:clase6": "npx playwright test --ui --grep @saucedemo-clase6"
   },
   "repository": {
     "type": "git",

@@ -9,7 +9,7 @@ import { SauceCheckoutOverviewPage } from "../../pages/saucedemo/SauceCheckoutOv
 import { SauceLoginPage } from "../../pages/saucedemo/SauceLoginPage";
 import { SauceInventoryPage } from "../../pages/saucedemo/SauceInventoryPage";
 import { SauceProductDetailPage } from "../../pages/saucedemo/SauceProductDetailPage";
-import { SauceCheckoutInformationPage } from "../../pages/saucedemo/SauceCheckoutInformationPAge";
+import { SauceCheckoutInformationPage } from "../../pages/saucedemo/SauceCheckoutInformationPage";
 
 // Estas constantes centralizan las credenciales para reutilizarlas.
 const STANDARD_USER = "standard_user";
@@ -308,13 +308,13 @@ test.describe(
         await test.step("Paso 1: Agregar dos productos", async () => {
           await inventoryPage.addProductToCart("Sauce Labs Backpack");
           await inventoryPage.addProductToCart("Sauce Labs Bike Light");
-          await expect(await inventoryPage.getCartBadgeText()).toBe("2");
+          await expect.poll(() => inventoryPage.getCartBadgeText()).toBe("2");
         });
 
         await test.step("Paso 2: Verificar ambos productos en el carrito", async () => {
           await inventoryPage.openCart();
-          await expect(await cartPage.getItemCount()).toBe(2);
-          await expect(await cartPage.getItemNames()).toEqual([
+          await expect.poll(() => cartPage.getItemCount()).toBe(2);
+          await expect.poll(() => cartPage.getItemNames()).toEqual([
             "Sauce Labs Backpack",
             "Sauce Labs Bike Light",
           ]);
@@ -323,13 +323,13 @@ test.describe(
         await test.step("Paso 3: Volver al inventario", async () => {
           await cartPage.continueShopping();
           await expect(page).toHaveURL(/inventory.html/);
-          await expect(await inventoryPage.getCartBadgeText()).toBe("2");
+          await expect.poll(() => inventoryPage.getCartBadgeText()).toBe("2");
         });
 
         await test.step("Paso 4: Confirmar que los productos siguen en el carrito", async () => {
           await inventoryPage.openCart();
-          await expect(await cartPage.getItemCount()).toBe(2);
-          await expect(await cartPage.getItemNames()).toEqual([
+          await expect.poll(() => cartPage.getItemCount()).toBe(2);
+          await expect.poll(() => cartPage.getItemNames()).toEqual([
             "Sauce Labs Backpack",
             "Sauce Labs Bike Light",
           ]);
@@ -353,13 +353,13 @@ test.describe(
           await test.step("Paso 1: Agregar dos productos al carrito", async () => {
             await inventoryPage.addProductToCart("Sauce Labs Backpack");
             await inventoryPage.addProductToCart("Sauce Labs Bike Light");
-            await expect(await inventoryPage.getCartBadgeText()).toBe("2");
+            await expect.poll(() => inventoryPage.getCartBadgeText()).toBe("2");
           });
 
           await test.step("Paso 2: Revisar el carrito y comenzar el checkout", async () => {
             await inventoryPage.openCart();
-            await expect(await cartPage.getItemCount()).toBe(2);
-            await expect(await cartPage.getItemNames()).toEqual([
+            await expect.poll(() => cartPage.getItemCount()).toBe(2);
+            await expect.poll(() => cartPage.getItemNames()).toEqual([
               "Sauce Labs Backpack",
               "Sauce Labs Bike Light",
             ]);
@@ -375,20 +375,20 @@ test.describe(
 
           await test.step("Paso 4: Verificar productos y totales", async () => {
             const overviewPage = new SauceCheckoutOverviewPage(page);
-            expect(await overviewPage.getItemCount()).toBe(2);
-            expect(await overviewPage.getSubtotal()).toBe("Item total: $39.98");
-            expect(await overviewPage.getTax()).toBe("Tax: $3.20");
-            expect(await overviewPage.getTotal()).toBe("Total: $43.18");
+            await expect.poll(() => overviewPage.getItemCount()).toBe(2);
+            await expect.poll(() => overviewPage.getSubtotal()).toBe("Item total: $39.98");
+            await expect.poll(() => overviewPage.getTax()).toBe("Tax: $3.20");
+            await expect.poll(() => overviewPage.getTotal()).toBe("Total: $43.18");
           });
 
           await test.step("Paso 5: Finalizar y validar la confirmación", async () => {
             await new SauceCheckoutOverviewPage(page).finish();
             await expect(page).toHaveURL(/checkout-complete.html/);
             const completePage = new SauceCheckoutCompletePage(page);
-            expect(await completePage.getCompleteHeaderText()).toBe(
+            await expect.poll(() => completePage.getCompleteHeaderText()).toBe(
               "Thank you for your order!",
             );
-            expect(await completePage.isBackToHomeButtonVisible()).toBe(true);
+            await expect.poll(() => completePage.isBackToHomeButtonVisible()).toBe(true);
             await completePage.backToHome();
             await expect(page).toHaveURL(/inventory.html/);
           });
@@ -404,12 +404,12 @@ test.describe(
 
           await test.step("Paso 1: Agregar un producto al carrito", async () => {
             await inventoryPage.addProductToCart("Sauce Labs Backpack");
-            await expect(await inventoryPage.getCartBadgeText()).toBe("1");
+            await expect.poll(() => inventoryPage.getCartBadgeText()).toBe("1");
           });
 
           await test.step("Paso 2: Abrir el carrito e iniciar el checkout", async () => {
             await inventoryPage.openCart();
-            await expect(await cartPage.getItemNames()).toContain(
+            await expect.poll(() => cartPage.getItemNames()).toContain(
               "Sauce Labs Backpack",
             );
             await cartPage.checkout();
@@ -426,17 +426,13 @@ test.describe(
           });
 
           await test.step("Paso 4: Confirmar el resumen de la orden", async () => {
-            await expect(
-              await new SauceCheckoutOverviewPage(page).getItemNames(),
-            ).toContain("Sauce Labs Backpack");
+            await expect.poll(() => new SauceCheckoutOverviewPage(page).getItemNames()).toContain("Sauce Labs Backpack");
           });
 
           await test.step("Paso 5: Finalizar la compra", async () => {
             await new SauceCheckoutOverviewPage(page).finish();
             await expect(page).toHaveURL(/checkout-complete.html/);
-            await expect(
-              await new SauceCheckoutCompletePage(page).getCompleteHeaderText(),
-            ).toBe("Thank you for your order!");
+            await expect.poll(() => new SauceCheckoutCompletePage(page).getCompleteHeaderText()).toBe("Thank you for your order!");
           });
 
           await test.step("Paso 6: Generar y validar el PDF descargado", async () => {

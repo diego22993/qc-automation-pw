@@ -1,14 +1,15 @@
 import { expect, Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
+import { SAUCE_ROUTES } from "../../config/saucedemo.config";
 
-export class SauceLoginPage {
-  private readonly page: Page;
+export class SauceLoginPage extends BasePage {
   private readonly inputUsername: Locator;
   private readonly inputPassword: Locator;
   private readonly btnLogin: Locator;
   private readonly errorMsg: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.inputUsername = page.locator('[data-test="username"]');
     this.inputPassword = page.locator('[data-test="password"]');
     this.btnLogin = page.locator('[data-test="login-button"]');
@@ -16,7 +17,7 @@ export class SauceLoginPage {
   }
 
   async goto() {
-    await this.page.goto("https://www.saucedemo.com/");
+    await this.navigate(SAUCE_ROUTES.login);
   }
 
   async login(username: string, password: string) {

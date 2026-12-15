@@ -1,7 +1,7 @@
 import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
-export class SauceCheckoutCompletePage {
-  private readonly page: Page;
+export class SauceCheckoutCompletePage extends BasePage {
   private readonly titleLocator: Locator;
   private readonly btnGeneratePDF: Locator;
   private readonly btnBackToHome: Locator;
@@ -10,7 +10,7 @@ export class SauceCheckoutCompletePage {
   private readonly completeText: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.titleLocator = page.locator('[data-test="title"]');
     this.btnGeneratePDF = page.getByRole("button", {
       name: "Generate PDF order",

@@ -1,7 +1,7 @@
 import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
-export class SauceCartPage {
-  private readonly page: Page;
+export class SauceCartPage extends BasePage {
   private readonly btnCheckout: Locator;
   private readonly txtTitle: Locator;
   private readonly btnRemove: Locator;
@@ -17,7 +17,7 @@ export class SauceCartPage {
   private readonly cartBadge: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.txtTitle = page.locator('[data-test="title"]');
     this.btnCheckout = page.locator('[data-test="checkout"]');
     this.btnRemove = page.locator('[data-test="remove-sauce-labs-backpack"]');
@@ -73,6 +73,6 @@ export class SauceCartPage {
   }
 
   async logout() {
-    await this.page.locator("#logout_sidebar_link").click();
+    await this.header.logout();
   }
 }

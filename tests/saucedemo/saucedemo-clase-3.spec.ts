@@ -25,7 +25,7 @@ async function loginTo(
   // Abre la tienda antes de interactuar con los campos de acceso.
   await page.goto(BASE_URL);
   // Busca el campo por su texto de ayuda y escribe el usuario.
-  await page.getByTestId("user-name").fill(username);
+  await page.getByTestId("username").fill(username);
   // Escribe la contraseña en el campo correspondiente.
   await page.getByTestId("password").fill(password);
   // Hace clic en el botón y espera a que Playwright complete la acción.
@@ -73,15 +73,16 @@ test.describe(
         "Iniciar sesión con credenciales válidas",
         { tag: "@smoke" },
         async ({ page }) => {
+          const sauceLoginPage = new SauceLoginPage(page);
+
           await test.step("Paso 1: Abrir la página de inicio de sesión", async () => {
             // Navega al login y confirma que el formulario está disponible.
-            const sauceLoginPage = new SauceLoginPage(page);
             await sauceLoginPage.goto();
           });
 
           await test.step("Paso 2: Ingresar credenciales válidas", async () => {
             // Completa ambos campos con el usuario estándar de SauceDemo.
-            ;
+            await sauceLoginPage.login(STANDARD_USER, PASSWORD);
           });
 
           await test.step("Paso 3: Verificar que se abrió el inventario", async () => {
@@ -102,7 +103,7 @@ test.describe(
 
         await test.step("Paso 2: Enviar una contraseña incorrecta", async () => {
           // Usa un usuario conocido, pero una contraseña que no es válida.
-          await page.getByTestId("user-name").fill(STANDARD_USER);
+          await page.getByTestId("username").fill(STANDARD_USER);
           await page.getByTestId("password").fill("wrong_password");
           // Envía el formulario para provocar la respuesta de error.
           await page.getByRole("button", { name: "Login" }).click();
@@ -113,7 +114,7 @@ test.describe(
           await expect(page.locator('[data-test="error"]')).toContainText(
             "Username and password do not match",
           );
-          await expect(page.getByTestId("user-name")).toBeVisible();
+          await expect(page.getByTestId("username")).toBeVisible();
         });
       });
 
@@ -125,7 +126,7 @@ test.describe(
 
         await test.step("Paso 2: Intentar ingresar con locked_out_user", async () => {
           // Completa el formulario con el usuario bloqueado y la contraseña de demo.
-          await page.getByTestId("user-name").fill("locked_out_user");
+          await page.getByTestId("username").fill("locked_out_user");
           await page.getByTestId("password").fill(PASSWORD);
           // Envía las credenciales para que la aplicación responda.
           await page.getByRole("button", { name: "Login" }).click();
@@ -156,14 +157,14 @@ test.describe(
 
         await test.step("Paso 3: Verificar el regreso al login", async () => {
           // La presencia del campo de usuario confirma que terminó la sesión.
-          await expect(page.getByTestId("user-name")).toBeVisible();
+          await expect(page.getByTestId("username")).toBeVisible();
         });
 
         await test.step("Paso 4: Verificar que el inventario requiere autenticación", async () => {
           // Intenta abrir directamente una ruta protegida después de salir.
           await page.goto(`${BASE_URL}inventory.html`);
           // Confirma que el sitio redirige al formulario de acceso.
-          await expect(page.getByTestId("user-name")).toBeVisible();
+          await expect(page.getByTestId("username")).toBeVisible();
         });
       });
     });
@@ -278,8 +279,9 @@ test.describe(
           // Usa el botón de regreso del detalle y valida que volvió el catálogo.
           await page.getByRole("button", { name: "Back to products" }).click();
           await expect(page).toHaveURL(/inventory.html/);
+          // Los nombres son <a> sin href, así que no tienen rol "link": buscamos por texto.
           await expect(
-            page.getByRole("link", { name: "Sauce Labs Backpack" }),
+            page.getByText("Sauce Labs Backpack", { exact: true }),
           ).toBeVisible();
         });
       });
@@ -393,9 +395,9 @@ test.describe(
 
           await test.step("Paso 3: Completar los datos del comprador", async () => {
             // Completa los campos obligatorios y avanza al resumen.
-            await page.getByTestId("first-name").fill("Ada");
-            await page.getByTestId("last-name").fill("Lovelace");
-            await page.getByTestId("postal-code").fill("12345");
+            await page.getByTestId("firstName").fill("Ada");
+            await page.getByTestId("lastName").fill("Lovelace");
+            await page.getByTestId("postalCode").fill("12345");
             await page.getByRole("button", { name: "Continue" }).click();
             await expect(page).toHaveURL(/checkout-step-two.html/);
           });
@@ -447,9 +449,9 @@ test.describe(
 
           await test.step("Paso 3: Completar los datos del comprador", async () => {
             // Llena todos los campos obligatorios para poder avanzar.
-            await page.getByTestId("first-name").fill("Ada");
-            await page.getByTestId("last-name").fill("Lovelace");
-            await page.getByTestId("postal-code").fill("12345");
+            await page.getByTestId("firstName").fill("Ada");
+            await page.getByTestId("lastName").fill("Lovelace");
+            await page.getByTestId("postalCode").fill("12345");
             await page.getByRole("button", { name: "Continue" }).click();
             await expect(page).toHaveURL(/checkout-step-two.html/);
           });
@@ -495,9 +497,9 @@ test.describe(
 
             await test.step("Paso 2: Dejar vacío el nombre y enviar el formulario", async () => {
               // Completa apellido y código postal, pero no ingresa el nombre.
-              await page.getByTestId("first-name").fill("");
-              await page.getByTestId("last-name").fill("Lovelace");
-              await page.getByTestId("postal-code").fill("12345");
+              await page.getByTestId("firstName").fill("");
+              await page.getByTestId("lastName").fill("Lovelace");
+              await page.getByTestId("postalCode").fill("12345");
               await page.getByRole("button", { name: "Continue" }).click();
             });
 
@@ -520,9 +522,9 @@ test.describe(
 
             await test.step("Paso 2: Dejar vacío el apellido y enviar el formulario", async () => {
               // Completa nombre y código postal, pero no ingresa el apellido.
-              await page.getByTestId("first-name").fill("Ada");
-              await page.getByTestId("last-name").fill("");
-              await page.getByTestId("postal-code").fill("12345");
+              await page.getByTestId("firstName").fill("Ada");
+              await page.getByTestId("lastName").fill("");
+              await page.getByTestId("postalCode").fill("12345");
               await page.getByRole("button", { name: "Continue" }).click();
             });
 
@@ -545,9 +547,9 @@ test.describe(
 
             await test.step("Paso 2: Dejar vacío el código postal y enviar el formulario", async () => {
               // Completa nombre y apellido, pero no ingresa el código postal.
-              await page.getByTestId("first-name").fill("Ada");
-              await page.getByTestId("last-name").fill("Lovelace");
-              await page.getByTestId("postal-code").fill("");
+              await page.getByTestId("firstName").fill("Ada");
+              await page.getByTestId("lastName").fill("Lovelace");
+              await page.getByTestId("postalCode").fill("");
               await page.getByRole("button", { name: "Continue" }).click();
             });
 
@@ -594,6 +596,8 @@ for (const scenario of missingCheckoutFields) {
   // Playwright registra un test independiente usando los datos del escenario actual.
   test(`Validar checkout sin completar ${scenario.field}`, async ({ page }) => {
     await test.step("Paso 1: Abrir el formulario de checkout", async () => {
+      // Este test está fuera de los describe con beforeEach: inicia sesión por su cuenta.
+      await loginTo(page);
       // Prepara un producto y navega hasta el formulario de datos.
       await addProductToCart(page, "Sauce Labs Backpack");
       await openCart(page);

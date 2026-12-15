@@ -1,7 +1,7 @@
 import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
-export class SauceCheckoutOverviewPage {
-  private readonly page: Page;
+export class SauceCheckoutOverviewPage extends BasePage {
   private readonly btnFinish: Locator;
   private readonly btnCancel: Locator;
   private readonly cartItems: Locator;
@@ -11,7 +11,7 @@ export class SauceCheckoutOverviewPage {
   private readonly totalLabel: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.btnFinish = page.locator('[data-test="finish"]');
     this.btnCancel = page.locator('[data-test="cancel"]');
     this.cartItems = page.locator(".cart_item");
