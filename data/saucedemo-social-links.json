@@ -1,0 +1,14 @@
+[
+  {
+    "network": "x",
+    "expectedHref": "^https://x\\.com/saucelabs/?$"
+  },
+  {
+    "network": "facebook",
+    "expectedHref": "^https://www\\.facebook\\.com/saucelabs/?$"
+  },
+  {
+    "network": "linkedin",
+    "expectedHref": "^https://www\\.linkedin\\.com/company/sauce-labs/?$"
+  }
+]

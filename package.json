@@ -18,7 +18,8 @@
     "test:report": "npx playwright show-report",
     "test:checkout": "npx playwright test --grep \"@checkout\"",
     "test:contact": "npx playwright test --grep \"@contact\"",
-    "test:wait": "npx playwright test --grep \"@waitlist\""
+    "test:wait": "npx playwright test --grep \"@waitlist\"",
+    "test:social": "npx playwright test --grep @social"
   },
   "repository": {
     "type": "git",
