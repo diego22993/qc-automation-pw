@@ -9,7 +9,7 @@ test.describe("Booking Search Tests", () => {
 
         await searchPage.goto();
         await searchPage.dismissModalIfPresent();
-        await searchPage.searchDestination("Rio Ceballos", "2026-12-15", "2026-12-16", 3);
+        await searchPage.searchDestination("Rio Ceballos", "2026-12-17", "2026-12-18", 3);
         await expect(page).toHaveURL(/.*searchresults/);
         await expect(page).toHaveURL(/group_adults=3/);
     })
