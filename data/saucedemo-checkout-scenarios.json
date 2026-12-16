@@ -13,5 +13,24 @@
       "total": "Total: $43.18",
       "confirmation": "Thank you for your order!"
     }
+  },
+  {
+    "scenario": "checkout exitoso con tres productos",
+    "products": [
+      "Sauce Labs Fleece Jacket",
+      "Sauce Labs Onesie",
+      "Sauce Labs Bolt T-Shirt"
+    ],
+    "customer": {
+      "firstName": "Ricardo",
+      "lastName": "Oliva",
+      "postalCode": "5000"
+    },
+    "expected": {
+      "subtotal": "Item total: $73.97",
+      "tax": "Tax: $5.92",
+      "total": "Total: $79.89",
+      "confirmation": "Thank you for your order!"
+    }
   }
 ]
