@@ -36,28 +36,32 @@ test.describe(
         authenticatedInventoryPage,
       }) => {
         const socialLinksPage = new SauceSocialLinksPage(page);
-        await socialLinksPage.scrollToFooter();
-
         // El destino se valida desde el enlace; no se inspecciona el sitio externo.
-        const socialLink = socialLinksPage.getSocialLink(network);
-        await expect(socialLink).toBeVisible();
-        await expect(socialLink).toHaveAttribute("href", destination);
-        await expect(socialLink).toHaveAttribute("target", "_blank");
+        await test.step("Verifica el enlace social en el footer", async () => {
+          await socialLinksPage.scrollToFooter();
+          const socialLink = socialLinksPage.getSocialLink(network);
+          await expect(socialLink).toBeVisible();
+          await expect(socialLink).toHaveAttribute("href", destination);
+          await expect(socialLink).toHaveAttribute("target", "_blank");
+        });
 
         // Conserva la URL original para comprobar el regreso al inventario.
         const sauceDemoUrl = page.url();
-        const socialPage = await socialLinksPage.openSocialLink(network);
-
-        // La apertura de otra Page confirma que el enlace genero una nueva pestana.
-        expect(socialPage).not.toBe(page);
-        expect(socialPage.isClosed()).toBe(false);
+        // Devuelve la pestaña desde el paso para poder cerrarla en el siguiente.
+        const socialPage = await test.step("Comprueba la apertura de una nueva pestaña", async () => {
+          const popup = await socialLinksPage.openSocialLink(network);
+          expect(popup).not.toBe(page);
+          expect(popup.isClosed()).toBe(false);
+          return popup;
+        });
 
         // Cierra la red social y recupera el foco sin depender de su contenido.
-        await socialPage.close();
-        await page.bringToFront();
-
-        await expect(page).toHaveURL(sauceDemoUrl);
-        await authenticatedInventoryPage.waitUntilLoaded();
+        await test.step("Cierra la pestaña externa y vuelve a SauceDemo", async () => {
+          await socialPage.close();
+          await page.bringToFront();
+          await expect(page).toHaveURL(sauceDemoUrl);
+          await authenticatedInventoryPage.waitUntilLoaded();
+        });
       });
     }
   },
