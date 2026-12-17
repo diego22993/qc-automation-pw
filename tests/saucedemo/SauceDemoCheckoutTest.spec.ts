@@ -8,6 +8,7 @@ import { SauceProductDetailPage } from "../../pages/saucedemo/SauceProductDetail
 import { loadSauceDemoLoginScenarios } from "../../utils/saucedemo/loginScenarioProvider";
 import { loadSauceDemoCheckoutScenarios } from "../../utils/saucedemo/checkoutScenarioProvider";
 
+// Reutiliza las credenciales de un caso exitoso del provider de login.
 const validLoginScenario = loadSauceDemoLoginScenarios().find(
   (scenario) => scenario.expectedOutcome === "success",
 );
@@ -20,7 +21,9 @@ test.describe(
   "SauceDemo - Carrito y checkout",
   { tag: ["@saucedemo", "@cart", "@checkout"] },
   () => {
+    // Cada registro del JSON genera cuatro pruebas independientes con los mismos pasos.
     for (const scenario of loadSauceDemoCheckoutScenarios()) {
+      // Comprueba los productos agregados y el contador del carrito.
       test(
         `agrega productos al carrito (${scenario.scenario})`,
         { tag: "@cart" },
@@ -54,6 +57,7 @@ test.describe(
         },
       );
 
+      // Verifica que eliminar un producto conserve los restantes.
       test(
         `elimina un producto del carrito (${scenario.scenario})`,
         { tag: "@cart" },
@@ -89,6 +93,7 @@ test.describe(
         },
       );
 
+      // Comprueba los cambios del boton al agregar y quitar desde el detalle.
       test(
         `alterna agregar y quitar un producto (${scenario.scenario})`,
         async ({ page, sauceLoginPage }) => {
@@ -102,7 +107,8 @@ test.describe(
             );
             await sauceLoginPage.waitForInventoryPage();
             await inventoryPage.openProductDetail(scenario.products[0]);
-            await productDetailPage.waitUntilLoaded();
+            // Espera el producto correcto antes de consultar los botones del detalle.
+            await expect(productDetailPage.productName).toHaveText(scenario.products[0]);
           });
 
           await test.step("Agrega el producto y verifica el botón de quitar", async () => {
@@ -119,6 +125,7 @@ test.describe(
         },
       );
 
+      // Valida la compra completa: productos, datos del cliente, importes y confirmacion.
       test(
         `completa el checkout (${scenario.scenario})`,
         { tag: "@smoke" },
@@ -138,8 +145,19 @@ test.describe(
             for (const product of scenario.products) {
               await inventoryPage.addProductToCart(product);
             }
+          });
+
+          // Comprueba el carrito antes de avanzar: no deben faltar ni sobrar
+          // productos respecto del escenario cargado por el provider.
+          await test.step("Verifica la cantidad y los productos del carrito", async () => {
             await inventoryPage.openCart();
-            expect(await cartPage.getItemNames()).toEqual(scenario.products);
+            await cartPage.waitUntilLoaded();
+            await expect
+              .poll(() => cartPage.getItemCount())
+              .toBe(scenario.products.length);
+            await expect
+              .poll(() => cartPage.getItemNames())
+              .toEqual(scenario.products);
           });
 
           await test.step("Completa los datos de envío", async () => {
@@ -151,21 +169,38 @@ test.describe(
             );
           });
 
-          await test.step("Verifica el resumen y los importes del pedido", async () => {
+          // El resumen debe conservar los mismos productos elegidos en el JSON.
+          await test.step("Verifica la cantidad y los productos del resumen", async () => {
             await overviewPage.waitUntilLoaded();
-            expect(await overviewPage.getItemCount()).toBe(
-              scenario.products.length,
-            );
-            expect(await overviewPage.getItemNames()).toEqual(scenario.products);
-            expect(await overviewPage.getSubtotal()).toBe(
-              scenario.expected.subtotal,
-            );
-            expect(await overviewPage.getTax()).toBe(scenario.expected.tax);
-            expect(await overviewPage.getTotal()).toBe(scenario.expected.total);
+            await expect
+              .poll(() => overviewPage.getItemCount())
+              .toBe(scenario.products.length);
+            await expect
+              .poll(() => overviewPage.getItemNames())
+              .toEqual(scenario.products);
           });
 
+          // Contrasta los tres importes mostrados con las expectativas del JSON.
+          // Las aserciones reintentan la lectura mientras se actualiza la interfaz.
+          await test.step("Verifica subtotal, impuesto y total esperados", async () => {
+            await expect
+              .poll(() => overviewPage.getSubtotal())
+              .toBe(scenario.expected.subtotal);
+            await expect
+              .poll(() => overviewPage.getTax())
+              .toBe(scenario.expected.tax);
+            await expect
+              .poll(() => overviewPage.getTotal())
+              .toBe(scenario.expected.total);
+          });
+
+          // Exige llegar a la pantalla final y ver el mensaje de compra exitosa.
           await test.step("Finaliza el pedido y verifica la confirmación", async () => {
             await overviewPage.finish();
+            await expect(page).toHaveURL(/\/checkout-complete\.html(?:[?#].*)?$/);
+            await expect
+              .poll(() => completePage.isCompleteHeaderVisible())
+              .toBe(true);
             await expect
               .poll(() => completePage.getCompleteHeaderText())
               .toBe(scenario.expected.confirmation);
