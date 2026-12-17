@@ -1,0 +1,8 @@
+[
+  { "name": "Sauce Labs Backpack", "id": 4, "price": "$29.99" },
+  { "name": "Sauce Labs Bike Light", "id": 0, "price": "$9.99" },
+  { "name": "Sauce Labs Bolt T-Shirt", "id": 1, "price": "$15.99" },
+  { "name": "Sauce Labs Fleece Jacket", "id": 5, "price": "$49.99" },
+  { "name": "Sauce Labs Onesie", "id": 2, "price": "$7.99" },
+  { "name": "Test.allTheThings() T-Shirt (Red)", "id": 3, "price": "$15.99" }
+]
