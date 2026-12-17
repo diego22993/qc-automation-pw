@@ -1,10 +1,9 @@
-name: SauceDemo Tests
+name: Playwright Tests
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [ main, master ]
   pull_request:
-    # Filtra la rama destino del PR; el manual indica integrar en develop.
-    branches: [ main, master, develop ]
+    branches: [ main, master ]
 jobs:
   test:
     timeout-minutes: 60
@@ -16,15 +15,11 @@ jobs:
         node-version: lts/*
     - name: Install dependencies
       run: npm ci
-    - name: Install Chromium
-      run: npx playwright install --with-deps chromium
-    - name: Run SauceDemo tests
-      run: npx playwright test tests/saucedemo --project=chromium
-      env:
-        PLAYWRIGHT_HTML_OPEN: never
-    # Conserva el reporte incluso si fallan tests, salvo cancelacion del workflow.
-    - name: Upload Playwright report
-      uses: actions/upload-artifact@v4
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps
+    - name: Run Playwright tests
+      run: npx playwright test
+    - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
